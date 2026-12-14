@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { locale, t } from "@/i18n";
+import { fetchStaticDoc } from "@/lib/api-fetch";
 import { docFallbackPath, docPath, HELP_TOPICS } from "@/lib/help-docs";
 import { cn } from "@/lib/utils";
 
@@ -47,14 +48,14 @@ function HelpContent() {
     setState({ kind: "loading" });
     void (async () => {
       try {
-        const res = await fetch(docPath(topic.id, locale));
+        const res = await fetchStaticDoc(docPath(topic.id, locale));
         if (res.ok) {
           const content = await res.text();
           if (!cancelled) setState({ kind: "ready", content, translated: true });
           return;
         }
         const fallbackUrl = docFallbackPath(topic.id);
-        const fallback = await fetch(fallbackUrl);
+        const fallback = await fetchStaticDoc(fallbackUrl);
         if (fallback.ok) {
           const content = await fallback.text();
           if (!cancelled) setState({ kind: "ready", content, translated: false });
