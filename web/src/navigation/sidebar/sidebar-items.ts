@@ -10,6 +10,7 @@ import {
   FolderSync,
   Globe,
   LayoutDashboard,
+  LifeBuoy,
   type LucideIcon,
   MessageSquare,
   Network,
@@ -124,5 +125,10 @@ export const sidebarItems: NavGroup[] = [
       { id: "logs", title: t("Logs"), url: "/system/logs", icon: ScrollText },
       { id: "settings", title: t("System Settings"), url: "/system/settings", icon: Settings2 },
     ],
+  },
+  {
+    id: 7,
+    label: t("Help"),
+    items: [{ id: "help-center", title: t("Help Center"), url: "/help", icon: LifeBuoy }],
   },
 ];

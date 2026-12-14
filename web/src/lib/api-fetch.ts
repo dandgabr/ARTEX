@@ -91,3 +91,11 @@ export async function signOut(): Promise<void> {
   }
   clearSession();
 }
+
+// fetchStaticDoc loads a same-origin static asset (help-center markdown under
+// /docs) with no session semantics: no token is attached and 401/403 handling
+// does not apply. It lives here so every browser network call keeps a single
+// reviewable home (enforced by scripts/auth.test.mjs).
+export function fetchStaticDoc(url: string, init?: RequestInit): Promise<Response> {
+  return fetch(url, init);
+}
