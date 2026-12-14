@@ -237,7 +237,10 @@ function InterceptPendingBadge() {
   }, []);
   if (count === 0) return null;
   return (
-    <SidebarMenuBadge className="flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white shadow-sm ring-1 ring-amber-400/40">
+    <SidebarMenuBadge
+      aria-label={t("{count} pending approvals", { count })}
+      className="flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 font-semibold text-white text-xs leading-none shadow-sm ring-1 ring-amber-500/40"
+    >
       {count > 99 ? "99+" : count}
     </SidebarMenuBadge>
   );

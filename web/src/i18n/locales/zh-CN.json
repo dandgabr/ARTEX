@@ -2938,5 +2938,13 @@
   "Last completed pass: {time}": "上次完成整理：{time}",
   "Configure an available LLM profile to run Dreamer.": "请配置可用的 LLM 以运行 Dreamer。",
   "The last attempt did not complete. It will retry within the normal limits.": "上次尝试未完成，将按常规频率和额度重试。",
-  "View Dreamer candidates": "查看 Dreamer 候选"
+  "View Dreamer candidates": "查看 Dreamer 候选",
+  "Language: {language}. Change language": "语言：{language}。更改语言",
+  "Theme: {current}. Switch to {next}": "主题：{current}。切换至 {next}",
+  "Jump to page or section…": "跳转到页面或分区…",
+  "Preferences restored to defaults": "已恢复默认偏好设置",
+  "Target gate posture warning": "目标审批姿态警告",
+  "opens in a new tab": "在新标签页中打开",
+  "Back to tasks": "返回任务列表",
+  "{count} pending approvals": "{count} 条待审批"
 }

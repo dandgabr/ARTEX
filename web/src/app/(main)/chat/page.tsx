@@ -119,8 +119,12 @@ function groupByAgent(conversations: Conversation[], agentByKey: Map<string, Age
 // console — shown while a turn is streaming.
 function LiveBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
-      <span className="size-1 animate-pulse rounded-full bg-blue-500" />
+    <span
+      role="status"
+      aria-live="polite"
+      className="inline-flex items-center gap-1.5 rounded bg-ai-signal/15 px-1.5 py-0.5 font-medium text-ai-signal text-xs"
+    >
+      <span aria-hidden="true" className="artex-telemetry-pulse size-1.5 rounded-full bg-ai-signal text-ai-signal" />
       {t("Live")}
     </span>
   );
@@ -170,7 +174,7 @@ function Composer({
     onSend();
   }
   return (
-    <div className="border-t p-3">
+    <div className="artex-spotlight border-t p-3">
       {atts.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {atts.map((a) => (

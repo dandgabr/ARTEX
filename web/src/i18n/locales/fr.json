@@ -2938,5 +2938,13 @@
   "Last completed pass: {time}": "Dernier passage terminé : {time}",
   "Configure an available LLM profile to run Dreamer.": "Configurez un profil LLM disponible pour exécuter Dreamer.",
   "The last attempt did not complete. It will retry within the normal limits.": "La dernière tentative n’a pas abouti. Une nouvelle tentative respectera les limites habituelles.",
-  "View Dreamer candidates": "Voir les propositions de Dreamer"
+  "View Dreamer candidates": "Voir les propositions de Dreamer",
+  "Language: {language}. Change language": "Langue : {language}. Changer de langue",
+  "Theme: {current}. Switch to {next}": "Thème : {current}. Passer à {next}",
+  "Jump to page or section…": "Aller à une page ou section…",
+  "Preferences restored to defaults": "Préférences restaurées par défaut",
+  "Target gate posture warning": "Avertissement de posture de contrôle cible",
+  "opens in a new tab": "s’ouvre dans un nouvel onglet",
+  "Back to tasks": "Retour aux tâches",
+  "{count} pending approvals": "{count} approbations en attente"
 }

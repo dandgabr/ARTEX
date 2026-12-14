@@ -6,17 +6,15 @@ import { usePathname } from "next/navigation";
 
 import { X } from "lucide-react";
 
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { useServerHealth } from "@/hooks/use-server-health";
 import { t } from "@/i18n";
-import { api } from "@/lib/api";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
-import { cn } from "@/lib/utils";
+import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
-import { SearchDialog } from "./sidebar/search-dialog";
 import { TargetGatePostureBanner } from "./target-gate-posture-banner";
 
-// Task detail pages stay as-is: they bring their own header/Tabs and padding, so no extra global header or padding is stacked here.
+// Task detail pages stay as-is: they bring their own header/Tabs and padding, so no extra padding is stacked here.
 function isFullBleed(pathname: string) {
   const p = (() => {
     try {
@@ -26,7 +24,7 @@ function isFullBleed(pathname: string) {
     }
   })();
   // Static export enables trailingSlash, so the list page's own pathname is "/function/tasks/",
-  // strip the trailing slash before the prefix test, or the list page would be mistaken for a detail page and lose the global header.
+  // strip the trailing slash before the prefix test, or the list page would be mistaken for a detail page.
   const normalized = p.replace(/\/+$/, "");
   return normalized.startsWith("/function/tasks/");
 }
@@ -36,91 +34,105 @@ const UPDATE_DISMISSED_KEY = "artex-update-dismissed";
 
 export function MainContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // Only set when the backend has the opt-in update check on (ARTEX_UPDATE_CHECK) and found a newer release.
-  const [latest, setLatest] = useState("");
-  // Set when the server started with agent isolation degraded (server/isolation.go): the self-test failure.
-  const [degraded, setDegraded] = useState<string | null>(null);
+  const { isMobile, open } = useSidebar();
+  const sidebarCollapsible = usePreferencesStore((s) => s.sidebarCollapsible);
+  const { latestVersion, isolationDegradedReason } = useServerHealth();
+
+  const [dismissedVersion, setDismissedVersion] = useState<string>("");
+  const [showDegradedDetail, setShowDegradedDetail] = useState(false);
 
   useEffect(() => {
-    api
-      .health()
-      .then((h) => {
-        const l = h.latest_version ?? "";
-        setLatest(l && getLocalStorageValue(UPDATE_DISMISSED_KEY) !== l ? l : "");
-        setDegraded(h.isolation?.mode === "degraded" ? (h.isolation.reason ?? "") : null);
-      })
-      .catch(() => undefined);
+    setDismissedVersion(getLocalStorageValue(UPDATE_DISMISSED_KEY) ?? "");
   }, []);
+
+  const showUpdate = Boolean(latestVersion && dismissedVersion !== latestVersion);
+  const fullBleed = isFullBleed(pathname);
+
+  // Without a global topbar, keep a floating SidebarTrigger available whenever the
+  // sidebar is hidden off-screen (mobile drawer or desktop offcanvas collapsed)
+  // on non-full-bleed pages (task detail pages render their own SidebarTrigger).
+  const needsFloatingTrigger = !fullBleed && (isMobile || (!open && sidebarCollapsible === "offcanvas"));
 
   // Not dismissible: it stays as long as the server runs without agent isolation.
   const isolationBanner =
-    degraded !== null ? (
+    isolationDegradedReason !== null ? (
       <div
         role="alert"
-        title={degraded}
-        className="flex shrink-0 items-center justify-center gap-2 border-b border-destructive/40 bg-destructive/10 px-4 py-1 text-destructive text-xs"
+        className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 border-destructive/40 border-b bg-destructive/10 px-4 py-1.5 text-destructive text-xs"
       >
-        {t(
-          "Agent isolation is degraded: agent shells, tools and file tools run with the server's identity and may read its keys, config and database credentials.",
+        <span>
+          {t(
+            "Agent isolation is degraded: agent shells, tools and file tools run with the server's identity and may read its keys, config and database credentials.",
+          )}
+        </span>
+        {isolationDegradedReason && (
+          <>
+            <button
+              type="button"
+              aria-expanded={showDegradedDetail}
+              aria-controls="isolation-degraded-detail"
+              className="inline-flex min-h-6 items-center rounded px-1.5 font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setShowDegradedDetail((prev) => !prev)}
+            >
+              {t("Details")}
+            </button>
+            {showDegradedDetail && (
+              <p
+                id="isolation-degraded-detail"
+                className="w-full text-center font-mono text-xs break-all text-destructive/90"
+              >
+                {isolationDegradedReason}
+              </p>
+            )}
+          </>
         )}
       </div>
     ) : null;
 
-  const updateBanner = latest ? (
-    <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-muted/50 px-4 py-1 text-xs">
-      <a href={RELEASES_URL} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
-        {t("ARTEX {version} is available. See the release notes.", { version: latest })}
+  const updateBanner = showUpdate ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex shrink-0 items-center justify-center gap-2 border-b bg-muted/50 px-4 py-1 text-xs"
+    >
+      <a
+        href={RELEASES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("ARTEX {version} is available. See the release notes.", { version: latestVersion })}
+        <span className="sr-only"> ({t("opens in a new tab")})</span>
       </a>
       <button
         type="button"
         aria-label={t("Dismiss update notice")}
-        className="text-muted-foreground hover:text-foreground"
+        className="inline-flex size-6 min-h-6 min-w-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => {
-          setLocalStorageValue(UPDATE_DISMISSED_KEY, latest);
-          setLatest("");
+          setLocalStorageValue(UPDATE_DISMISSED_KEY, latestVersion);
+          setDismissedVersion(latestVersion);
         }}
       >
-        <X className="size-3.5" />
+        <X className="size-3.5" aria-hidden="true" />
       </button>
     </div>
   ) : null;
-
-  if (isFullBleed(pathname)) {
-    return (
-      <>
-        {isolationBanner}
-        <TargetGatePostureBanner />
-        {updateBanner}
-        {children}
-      </>
-    );
-  }
 
   return (
     <>
       {isolationBanner}
       <TargetGatePostureBanner />
       {updateBanner}
-      <header
-        className={cn(
-          "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
-          "[html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-50 [html[data-navbar-style=sticky]_&]:overflow-hidden [html[data-navbar-style=sticky]_&]:rounded-t-[inherit] [html[data-navbar-style=sticky]_&]:bg-background/50 [html[data-navbar-style=sticky]_&]:backdrop-blur-md",
-        )}
-      >
-        <div className="flex w-full items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-1 lg:gap-2">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-            />
-            <SearchDialog />
-          </div>
+      {fullBleed ? (
+        children
+      ) : (
+        <div className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
+          {needsFloatingTrigger && (
+            <SidebarTrigger className="fixed top-3 left-3 z-40 size-9 border bg-background/90 shadow-sm backdrop-blur-sm hover:bg-accent hover:text-accent-foreground" />
+          )}
+          {children}
         </div>
-      </header>
-      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
-        {children}
-      </div>
+      )}
     </>
   );
 }

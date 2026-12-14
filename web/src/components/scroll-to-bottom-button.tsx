@@ -230,11 +230,11 @@ export function ScrollToBottomButton({
       aria-label={t("Scroll to end")}
       title={t("Scroll to end")}
       className={cn(
-        "absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-background/95 shadow-md backdrop-blur-sm hover:bg-muted",
+        "ai-stream-enter tactile-press absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-background/95 shadow-md backdrop-blur-sm hover:bg-muted",
         className,
       )}
     >
-      <ArrowDownIcon className="size-4" />
+      <ArrowDownIcon className="size-4" aria-hidden="true" />
     </Button>
   );
 }

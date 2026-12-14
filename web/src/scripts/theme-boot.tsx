@@ -6,7 +6,9 @@
  * Runs early in <head> to apply the correct data attributes before hydration,
  * preventing layout or theme flicker and keeping RootLayout fully static.
  */
+import { LOCALES } from "@/i18n";
 import { PREFERENCE_DEFAULTS, PREFERENCE_PERSISTENCE } from "@/lib/preferences/preferences-config";
+import { THEME_PRESET_VALUES } from "@/lib/preferences/theme";
 
 export function ThemeBootScript() {
   const persistence = JSON.stringify({
@@ -29,18 +31,30 @@ export function ThemeBootScript() {
     sidebar_collapsible: PREFERENCE_DEFAULTS.sidebar_collapsible,
   });
 
+  const validPresets = JSON.stringify(THEME_PRESET_VALUES);
+  const validLocales = JSON.stringify(LOCALES.map((l) => l.code));
+
   const code = `
     (function () {
       try {
         var root = document.documentElement;
         var PERSISTENCE = ${persistence};
         var DEFAULTS = ${defaults};
+        var VALID_PRESETS = ${validPresets};
+        var VALID_LOCALES = ${validLocales};
 
         function readCookie(name) {
+          var prefix = name + "=";
           var match = document.cookie.split("; ").find(function(c) {
-            return c.startsWith(name + "=");
+            return c.startsWith(prefix);
           });
-          return match ? decodeURIComponent(match.split("=")[1]) : null;
+          if (!match) return null;
+          var raw = match.slice(prefix.length);
+          try {
+            return decodeURIComponent(raw);
+          } catch (e) {
+            return raw;
+          }
         }
 
         function readLocal(name) {
@@ -84,7 +98,7 @@ export function ThemeBootScript() {
           mode === "system" && window.matchMedia
             ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
             : mode;
-        var preset = rawPreset || DEFAULTS.theme_preset;
+        var preset = VALID_PRESETS.indexOf(rawPreset) !== -1 ? rawPreset : DEFAULTS.theme_preset;
         var font = rawFont || DEFAULTS.font;
         var contentLayout = rawContentLayout || DEFAULTS.content_layout;
         var navbarStyle = rawNavbarStyle || DEFAULTS.navbar_style;
@@ -99,6 +113,11 @@ export function ThemeBootScript() {
         root.setAttribute("data-navbar-style", navbarStyle);
         root.setAttribute("data-sidebar-variant", sidebarVariant);
         root.setAttribute("data-sidebar-collapsible", sidebarCollapsible);
+
+        var savedLocale = readLocal("artex.locale");
+        if (savedLocale && VALID_LOCALES.indexOf(savedLocale) !== -1) {
+          root.lang = savedLocale;
+        }
 
         root.style.colorScheme = resolvedMode === "dark" ? "dark" : "light";
 

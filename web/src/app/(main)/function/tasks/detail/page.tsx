@@ -183,17 +183,22 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
         <Button
           size="sm"
           variant={exhausted ? "destructive" : "outline"}
-          aria-label={t("View or switch the task LLM config")}
+          aria-label={`${currentLabel} — ${t("View or switch the task LLM config")}`}
           title={currentTitle}
         >
-          <BrainIcon data-icon="inline-start" />
+          <BrainIcon data-icon="inline-start" aria-hidden="true" />
           <span className="hidden max-w-36 truncate lg:inline">{currentLabel}</span>
           {!task.llm_rotate && backupCount > 0 && (
             <span className="hidden text-muted-foreground xl:inline">+{backupCount}</span>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent ref={popoverContentRef} align="start" className="w-[min(28rem,calc(100vw-2rem))] gap-4 p-4">
+      <PopoverContent
+        ref={popoverContentRef}
+        align="start"
+        collisionPadding={8}
+        className="max-h-[min(calc(100svh-2rem),var(--radix-popover-content-available-height))] w-[min(28rem,calc(100vw-2rem))] gap-4 overflow-y-auto p-4"
+      >
         <PopoverHeader>
           <PopoverTitle>
             {task.llm_rotate ? t("Task LLM config chain · Worker rotation on") : t("Task LLM config chain")}
@@ -382,17 +387,27 @@ function TaskDetailInner() {
 
   if (!task) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-muted-foreground">
-          {loaded ? t("Task {id} was deleted, archived, or does not exist", { id }) : t("Loading…")}
-        </p>
-        {loaded && (
-          <Button asChild variant="outline">
-            <Link href="/function/tasks">
-              <ArrowLeftIcon /> {t("Back to task list")}
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur lg:px-6">
+          <SidebarTrigger className="-ml-1" />
+          <Button asChild variant="ghost" size="icon" className="size-8">
+            <Link href="/function/tasks" aria-label={t("Back to tasks")}>
+              <ArrowLeftIcon aria-hidden="true" />
             </Link>
           </Button>
-        )}
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+          <p className="text-muted-foreground">
+            {loaded ? t("Task {id} was deleted, archived, or does not exist", { id }) : t("Loading…")}
+          </p>
+          {loaded && (
+            <Button asChild variant="outline">
+              <Link href="/function/tasks">
+                <ArrowLeftIcon aria-hidden="true" /> {t("Back to task list")}
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
@@ -446,14 +461,14 @@ function TaskDetailInner() {
         ref={publishHeaderHeight}
         className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SidebarTrigger className="-ml-1" />
-          <Button asChild variant="ghost" size="icon" className="size-7">
-            <Link href="/function/tasks">
-              <ArrowLeftIcon />
+          <Button asChild variant="ghost" size="icon" className="size-8">
+            <Link href="/function/tasks" aria-label={t("Back to tasks")}>
+              <ArrowLeftIcon aria-hidden="true" />
             </Link>
           </Button>
-          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold" title={task.name || task.description}>
+          <h1 className="min-w-[10rem] flex-1 truncate font-semibold text-sm" title={task.name || task.description}>
             {task.name || task.description}
           </h1>
           <code className="hidden rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
@@ -544,9 +559,15 @@ function TaskDetailInner() {
               <TabsTrigger key={tabItem.value} value={tabItem.value}>
                 {tabItem.label}
                 {tabItem.value === "intercept" && interceptPendingCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white">
-                    {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
-                  </span>
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="ml-1.5 inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-700 px-1 font-semibold text-white text-xs leading-none"
+                    >
+                      {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
+                    </span>
+                    <span className="sr-only"> {t("{count} pending approvals", { count: interceptPendingCount })}</span>
+                  </>
                 )}
               </TabsTrigger>
             ))}
@@ -616,7 +637,18 @@ function publishHeaderHeight(header: HTMLElement | null) {
 // useSearchParams must sit under a Suspense boundary for static export.
 export default function TaskDetailPage() {
   return (
-    <React.Suspense fallback={null}>
+    <React.Suspense
+      fallback={
+        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur lg:px-6">
+          <SidebarTrigger className="-ml-1" />
+          <Button asChild variant="ghost" size="icon" className="size-8">
+            <Link href="/function/tasks" aria-label={t("Back to tasks")}>
+              <ArrowLeftIcon aria-hidden="true" />
+            </Link>
+          </Button>
+        </header>
+      }
+    >
       <TaskDetailInner />
     </React.Suspense>
   );

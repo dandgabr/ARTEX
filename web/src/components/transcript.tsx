@@ -35,17 +35,22 @@ import { formatBytes } from "@/lib/format";
 import type { Activity } from "@/lib/types";
 
 // ---- per-agent lane color (planner + work#1/#2/#3 …) ---------------------------
-const workerColors = ["bg-sky-600", "bg-violet-600", "bg-teal-600", "bg-pink-600", "bg-orange-600"];
+const workerColors = [
+  "bg-sky-600 text-white",
+  "bg-violet-600 text-white",
+  "bg-teal-600 text-white",
+  "bg-pink-600 text-white",
+  "bg-orange-600 text-white",
+];
 function workerColor(name: string): string {
-  if (name === "planner") return "bg-amber-600"; // the intent generator, distinct
-  if (name === "mainagent") return "bg-primary";
+  if (name === "planner") return "bg-amber-600 text-white"; // the intent generator, distinct
+  if (name === "mainagent") return "bg-primary text-primary-foreground";
   const m = /#(\d+)/.exec(name);
   const i = m ? (parseInt(m[1], 10) - 1) % workerColors.length : 0;
   return workerColors[Math.max(0, i)];
 }
 
-const chip = (worker: string) =>
-  "mt-0.5 shrink-0 rounded px-1 text-[9px] font-medium text-white " + workerColor(worker);
+const chip = (worker: string) => "mt-0.5 shrink-0 rounded px-1 text-[10px] font-medium " + workerColor(worker);
 
 // useInView latches true when the ref'd element first comes within `rootMargin` of
 // the enclosing scroll viewport. Blocks that always show their full body (user
@@ -272,19 +277,26 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
     : null;
 
   return (
-    <div className="my-2 rounded-lg border border-amber-400/50 bg-amber-50/40 dark:bg-amber-950/15 p-3 text-xs">
+    <section
+      aria-label={t("Approval request")}
+      data-approval-state={decided ?? "pending"}
+      className="my-2 rounded-lg border border-amber-400/50 bg-amber-50/40 p-3 text-xs transition-colors duration-[var(--motion-state)] ease-[var(--ease-standard)] data-[approval-state=allowed]:border-emerald-500/35 data-[approval-state=denied]:border-destructive/35 dark:bg-amber-950/15"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-2 min-w-0">
-          <ShieldAlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+        <div className="flex min-w-0 items-start gap-2">
+          <ShieldAlertIcon
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-1.5 font-medium">
+            <div className="flex flex-wrap items-center gap-1.5 font-medium">
               <span className="text-amber-700 dark:text-amber-400">{t("Approval request")}</span>
-              <code className="rounded bg-amber-100 dark:bg-amber-900/50 px-1 font-mono text-amber-800 dark:text-amber-300">
+              <code className="max-w-full truncate rounded bg-amber-100 px-1 font-mono text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
                 {toolName}
               </code>
               {pendingId && <span className="text-muted-foreground">#{pendingId}</span>}
             </div>
-            {inputStr && <p className="font-mono text-muted-foreground truncate">{inputStr}</p>}
+            {inputStr && <p className="truncate font-mono text-muted-foreground">{inputStr}</p>}
           </div>
         </div>
 
@@ -292,8 +304,9 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
           <Badge variant="outline">{t("History · Read-only")}</Badge>
         ) : decided ? (
           <span
+            role="status"
             className={
-              "shrink-0 rounded px-2 py-0.5 text-[11px] font-medium " +
+              "shrink-0 rounded px-2 py-0.5 text-xs font-medium " +
               (decided === "allowed"
                 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400"
                 : decided === "timeout"
@@ -304,24 +317,24 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
             {decided === "allowed" ? t("Allowed") : decided === "timeout" ? t("Timed out") : t("Denied")}
           </span>
         ) : (
-          <div className="flex shrink-0 gap-1.5">
+          <div className="flex shrink-0 gap-2">
             <Button
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="tactile-press h-8 px-2.5 text-xs"
               disabled={deciding || !pendingId}
               onClick={() => decide("allowed")}
             >
-              <CheckIcon className="h-3 w-3" />
+              <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {t("Allow")}
             </Button>
             <Button
               size="sm"
               variant="destructive"
-              className="h-6 px-2 text-xs"
+              className="tactile-press h-8 px-2.5 text-xs"
               disabled={deciding || !pendingId}
               onClick={() => decide("denied")}
             >
-              <XIcon className="h-3 w-3" />
+              <XIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {t("Deny")}
             </Button>
           </div>
@@ -367,7 +380,7 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
           </CollapsibleContent>
         </Collapsible>
       ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -480,36 +493,84 @@ function ToolBlock({
     };
   }, [focused, open, detail]);
 
+  const [hasOpened, setHasOpened] = React.useState(open);
+  const wasRunningRef = React.useRef(running);
+  const [justCompleted, setJustCompleted] = React.useState(false);
+
+  React.useEffect(() => {
+    if (open) setHasOpened(true);
+  }, [open]);
+
+  React.useEffect(() => {
+    if (wasRunningRef.current && !running && !result?.is_error) {
+      setJustCompleted(true);
+      const timer = window.setTimeout(() => setJustCompleted(false), 420);
+      wasRunningRef.current = running;
+      return () => window.clearTimeout(timer);
+    }
+    wasRunningRef.current = running;
+  }, [running, result?.is_error]);
+
   function toggle() {
     setOpen((o) => !o);
   }
 
+  const toolState = running ? "input-available" : result?.is_error ? "output-error" : "output-available";
+
   return (
     <section
       ref={targetRef}
+      data-tool-state={toolState}
+      data-just-completed={justCompleted ? "true" : undefined}
+      aria-busy={running || undefined}
       aria-label={focused ? t("Focused tool call #{seq}", { seq: use?.seq ?? "" }) : undefined}
-      className={focused ? "rounded-lg border-2 border-primary bg-primary/5 p-3 text-xs" : "text-xs"}
+      className={
+        "artex-tool-card rounded-md text-xs " +
+        (focused
+          ? "border-2 border-primary bg-primary/5 p-3"
+          : running
+            ? "border border-sky-500/35 bg-sky-500/[0.03] px-1.5"
+            : result?.is_error
+              ? "border border-destructive/40 bg-destructive/[0.03] px-1.5"
+              : "border border-transparent px-1.5")
+      }
     >
-      <button type="button" onClick={toggle} className="flex w-full items-start gap-2 py-1 text-left hover:bg-muted/40">
-        <span className="mt-0.5 text-muted-foreground">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex w-full items-start gap-2 rounded py-1.5 text-left transition-colors duration-[var(--motion-state)] hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="mt-0.5 text-muted-foreground" aria-hidden="true">
           {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
         </span>
-        <ToolIcon className={"mt-0.5 size-3.5 shrink-0 " + (running ? "text-sky-600 dark:text-sky-400" : statusTone)} />
+        <ToolIcon
+          aria-hidden="true"
+          className={"mt-0.5 size-3.5 shrink-0 " + (running ? "text-sky-600 dark:text-sky-400" : statusTone)}
+        />
         {showWorker && <span className={chip(group.worker)}>{group.worker}</span>}
-        <span className="shrink-0 font-medium text-sky-600 dark:text-sky-400">{rawToolName || t("Tool")}</span>
+        <span className="max-w-[12rem] shrink-0 truncate font-medium text-sky-700 dark:text-sky-400">
+          {rawToolName || t("Tool")}
+        </span>
         {cmd && <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">{cmd}</span>}
         <span className={"ml-auto shrink-0 font-medium " + statusTone}>{statusText}</span>
       </button>
-      {open && detail?.bashExit127 && (
-        <p className="ml-7 mb-1 text-muted-foreground" role="status">
-          {t("Bash reported exit code 127. Check whether the command or its interpreter is available in this runtime.")}
-        </p>
-      )}
-      {open && (
-        <pre className="ml-7 mb-1 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed">
-          {detail?.text ?? t("Loading…")}
-        </pre>
-      )}
+      <div className="artex-accordion" data-open={open}>
+        <div className="artex-accordion-inner" aria-hidden={!open} inert={!open}>
+          {hasOpened && detail?.bashExit127 && (
+            <p className="mb-1 ml-2 text-muted-foreground sm:ml-7" role="status">
+              {t(
+                "Bash reported exit code 127. Check whether the command or its interpreter is available in this runtime.",
+              )}
+            </p>
+          )}
+          {hasOpened && (
+            <pre className="mb-1 ml-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed sm:ml-7">
+              {detail?.text ?? t("Loading…")}
+            </pre>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
@@ -557,28 +618,43 @@ function MessageBlock({
     };
   }, [open, detailKey, group.steps, getDetail]);
 
+  const [hasOpened, setHasOpened] = React.useState(open);
+
+  React.useEffect(() => {
+    if (open) setHasOpened(true);
+  }, [open]);
+
   function toggle() {
     setOpen((o) => !o);
   }
 
   return (
     <div className="text-xs">
-      <button type="button" onClick={toggle} className="flex w-full items-start gap-2 py-1 text-left hover:bg-muted/40">
-        <span className="mt-0.5 text-muted-foreground">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex w-full items-start gap-2 rounded py-1.5 text-left transition-colors duration-[var(--motion-state)] hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="mt-0.5 text-muted-foreground" aria-hidden="true">
           {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
         </span>
-        <Icon className={"mt-0.5 size-3.5 shrink-0 " + tone} />
+        <Icon aria-hidden="true" className={"mt-0.5 size-3.5 shrink-0 " + tone} />
         {showWorker && <span className={chip(group.worker)}>{group.worker}</span>}
         <span className={"min-w-0 flex-1 truncate " + tone}>
           {body}
-          {hasThinking && <span className="ml-1 text-[10px] text-muted-foreground">· {t("includes thinking")}</span>}
+          {hasThinking && <span className="ml-1 text-[11px] text-muted-foreground">· {t("includes thinking")}</span>}
         </span>
       </button>
-      {open && (
-        <pre className="ml-7 mb-1 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed">
-          {detail ?? t("Loading…")}
-        </pre>
-      )}
+      <div className="artex-accordion" data-open={open}>
+        <div className="artex-accordion-inner" aria-hidden={!open} inert={!open}>
+          {hasOpened && (
+            <pre className="mb-1 ml-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed sm:ml-7">
+              {detail ?? t("Loading…")}
+            </pre>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -818,13 +894,14 @@ export function Transcript({
     >
       <ExecView activity={activity} taskId={taskId} chat={chat} fetchDetail={fetchDetail} focusedSeq={focusedSeq} />
       {live && (
-        <div className="flex items-center gap-2 pl-2 pt-1 text-xs text-muted-foreground">
-          <span className="flex gap-1">
-            <span className="size-1.5 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.3s]" />
-            <span className="size-1.5 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.15s]" />
-            <span className="size-1.5 animate-bounce rounded-full bg-blue-500" />
-          </span>
-          {t("Live streaming…")}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="ai-stream-enter flex items-center gap-2.5 pt-1 pl-2 text-muted-foreground text-xs"
+        >
+          <span aria-hidden="true" className="artex-telemetry-pulse size-2 rounded-full bg-ai-signal text-ai-signal" />
+          <span className="font-medium tracking-tight">{t("Live streaming…")}</span>
         </div>
       )}
     </div>

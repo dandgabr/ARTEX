@@ -43,8 +43,8 @@ export function TargetGatePostureBanner() {
   }
 
   return (
-    <div
-      role="alert"
+    <section
+      aria-label={t("Target gate posture warning")}
       className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 border-amber-500/40 border-b bg-amber-500/10 px-4 py-1 text-amber-900 text-xs dark:text-amber-200"
     >
       {posture.kind === "unavailable" ? (
@@ -72,9 +72,13 @@ export function TargetGatePostureBanner() {
           )}
         </>
       )}
-      <Link prefetch={false} href="/function/tasks" className="font-medium underline underline-offset-2">
+      <Link
+        prefetch={false}
+        href="/function/tasks"
+        className="inline-flex min-h-6 items-center px-1 font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         {t("View tasks")}
       </Link>
-    </div>
+    </section>
   );
 }
