@@ -285,7 +285,7 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2">
           <ShieldAlertIcon
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400"
             aria-hidden="true"
           />
           <div className="min-w-0 space-y-0.5">
@@ -414,7 +414,7 @@ function ToolBlock({
   const statusTone = running
     ? "text-muted-foreground"
     : ok
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-emerald-700 dark:text-emerald-400"
       : "text-red-600 dark:text-red-400";
   const rawCmd =
     use && use.summary.startsWith(toolName) ? use.summary.slice(toolName.length).trimStart() : (use?.summary ?? "");

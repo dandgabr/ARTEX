@@ -126,11 +126,11 @@ function healthOf(p: LLMProfile, m?: LLMPoolMember): Health {
   if (m?.state === "degraded") {
     return {
       label: t("Degraded · failed {count} times", { count: m.fails }),
-      cls: "border-amber-500/50 text-amber-600 dark:text-amber-400",
+      cls: "border-amber-500/50 text-amber-700 dark:text-amber-400",
       hint: m.last_error,
     };
   }
-  return { label: t("Healthy"), cls: "border-emerald-500/50 text-emerald-600 dark:text-emerald-400" };
+  return { label: t("Healthy"), cls: "border-emerald-500/50 text-emerald-700 dark:text-emerald-400" };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@ function PoolSheet({
                         </span>
                         <span className="font-medium">{m.name}</span>
                         {m.active && (
-                          <Badge variant="outline" className="border-amber-400/50 text-amber-500">
+                          <Badge variant="outline" className="border-amber-400/50 text-amber-700 dark:text-amber-400">
                             {t("Active")}
                           </Badge>
                         )}
@@ -638,7 +638,7 @@ function ProfileSheet({
           <SheetTitle className="flex items-center gap-2">
             {isNew ? t("New model profile") : t("Edit: {name}", { name: profile?.name ?? "" })}
             {profile?.is_default && (
-              <Badge variant="outline" className="border-amber-400/50 text-amber-500">
+              <Badge variant="outline" className="border-amber-400/50 text-amber-700 dark:text-amber-400">
                 {t("Active")}
               </Badge>
             )}
@@ -1269,7 +1269,7 @@ export default function LLMPage() {
           <Button size="sm" variant="outline" onClick={() => setPoolOpen(true)}>
             <ZapIcon /> {t("Pool settings")}
             {poolOn && (
-              <Badge variant="outline" className="ml-1 border-emerald-500/50 text-emerald-600 dark:text-emerald-400">
+              <Badge variant="outline" className="ml-1 border-emerald-500/50 text-emerald-700 dark:text-emerald-400">
                 {t("On")}
               </Badge>
             )}
@@ -1313,7 +1313,9 @@ export default function LLMPage() {
                       <StarIcon
                         className={cn(
                           "mt-0.5 size-4 shrink-0",
-                          p.is_default ? "fill-amber-400 text-amber-400" : "text-muted-foreground",
+                          p.is_default
+                            ? "fill-amber-400 text-amber-400 dark:fill-amber-300 dark:text-amber-300"
+                            : "text-muted-foreground",
                         )}
                       />
                       <div className="min-w-0 flex-1">

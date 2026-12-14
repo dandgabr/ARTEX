@@ -414,7 +414,7 @@ export default function TrafficPage() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium",
               traffic?.enabled
-                ? "border-emerald-500/20 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                ? "border-emerald-500/20 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                 : "border-transparent bg-muted text-muted-foreground",
             )}
           >
@@ -499,7 +499,7 @@ export default function TrafficPage() {
                   })}
                 </p>
                 {harSummary.truncated ? (
-                  <p className="text-amber-600 dark:text-amber-400">
+                  <p className="text-amber-700 dark:text-amber-400">
                     {t("HAR import stopped early at the 32 MiB decoded body cap.")}
                   </p>
                 ) : null}
@@ -935,7 +935,7 @@ export default function TrafficPage() {
                             {e.rewritten ? (
                               <Badge
                                 variant="outline"
-                                className="shrink-0 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] font-medium text-amber-600 dark:text-amber-400"
+                                className="shrink-0 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] font-medium text-amber-700 dark:text-amber-400"
                               >
                                 {t("Rewritten")}
                               </Badge>
@@ -989,7 +989,7 @@ export default function TrafficPage() {
                       {selected.rewritten ? (
                         <Badge
                           variant="outline"
-                          className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                          className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
                         >
                           {t("Rewritten")}
                         </Badge>

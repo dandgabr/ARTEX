@@ -378,7 +378,7 @@ export default function SystemSettingsPage() {
               />
             </div>
             {loaded && !trafficCapture && (
-              <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+              <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
                 {t(
                   "Traffic capture is off: findings stay recorded, but captured HTTP traffic is required for provable findings.",
                 )}
@@ -691,7 +691,9 @@ export default function SystemSettingsPage() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="brave-key" className="text-sm font-normal text-muted-foreground">
                   Brave Search API Key
-                  {braveKeySet && <span className="ml-2 text-xs text-emerald-500">{t("Configured")}</span>}
+                  {braveKeySet && (
+                    <span className="ml-2 text-xs text-emerald-700 dark:text-emerald-400">{t("Configured")}</span>
+                  )}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -712,7 +714,7 @@ export default function SystemSettingsPage() {
                   </Button>
                 </div>
                 {braveNeedsKey && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
                     {t(
                       "Brave is selected but no key is configured — the search tool stays disabled until you save one.",
                     )}
@@ -728,7 +730,9 @@ export default function SystemSettingsPage() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="tavily-key" className="text-sm font-normal text-muted-foreground">
                   Tavily Search API Key
-                  {tavilyKeySet && <span className="ml-2 text-xs text-emerald-500">{t("Configured")}</span>}
+                  {tavilyKeySet && (
+                    <span className="ml-2 text-xs text-emerald-700 dark:text-emerald-400">{t("Configured")}</span>
+                  )}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -753,7 +757,7 @@ export default function SystemSettingsPage() {
                   </Button>
                 </div>
                 {webSearch && backend === "tavily" && !tavilyKeySet && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
                     {t(
                       "Tavily is selected but no key is configured — the search tool stays disabled until you save one.",
                     )}
@@ -769,7 +773,9 @@ export default function SystemSettingsPage() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="keenable-key" className="text-sm font-normal text-muted-foreground">
                   {t("Keenable Search API Key (optional)")}
-                  {keenableKeySet && <span className="ml-2 text-xs text-emerald-500">{t("Configured")}</span>}
+                  {keenableKeySet && (
+                    <span className="ml-2 text-xs text-emerald-700 dark:text-emerald-400">{t("Configured")}</span>
+                  )}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
