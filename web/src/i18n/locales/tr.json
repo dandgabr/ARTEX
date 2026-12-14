@@ -2965,5 +2965,7 @@
   "help.topics.system-configuration.title": "Sistem yapılandırması",
   "help.topics.system-configuration.summary": "LLM profilleri, ajanlar, yetenekler ve araçlar",
   "help.topics.troubleshooting.title": "Sorun giderme",
-  "help.topics.troubleshooting.summary": "Yaygın hatalar, tanılama ve destek"
+  "help.topics.troubleshooting.summary": "Yaygın hatalar, tanılama ve destek",
+  "help.topics.glossary.title": "Sözlük",
+  "help.topics.glossary.summary": "ARTEX terimleri ve anlamları"
 }

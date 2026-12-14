@@ -2965,5 +2965,7 @@
   "help.topics.system-configuration.title": "Configuração do sistema",
   "help.topics.system-configuration.summary": "Perfis de LLM, agentes, habilidades e ferramentas",
   "help.topics.troubleshooting.title": "Solução de problemas",
-  "help.topics.troubleshooting.summary": "Erros comuns, diagnóstico e suporte"
+  "help.topics.troubleshooting.summary": "Erros comuns, diagnóstico e suporte",
+  "help.topics.glossary.title": "Glossário",
+  "help.topics.glossary.summary": "Os termos do ARTEX e seus significados"
 }

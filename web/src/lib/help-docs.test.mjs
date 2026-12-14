@@ -21,10 +21,10 @@ function loadHelpDocs() {
 
 test("six topics with stable ids and i18n keys", () => {
   const { HELP_TOPICS } = loadHelpDocs();
-  assert.equal(HELP_TOPICS.length, 6);
+  assert.equal(HELP_TOPICS.length, 7);
   assert.equal(
     JSON.stringify(HELP_TOPICS.map((t) => String(t.id))),
-    JSON.stringify(["getting-started", "tasks", "findings", "reports", "system-configuration", "troubleshooting"]),
+    JSON.stringify(["getting-started", "tasks", "findings", "reports", "system-configuration", "troubleshooting", "glossary"]),
   );
   for (const topic of HELP_TOPICS) {
     assert.match(topic.titleKey, /^help\.topics\./);

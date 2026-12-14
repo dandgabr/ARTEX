@@ -39,6 +39,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     titleKey: "help.topics.troubleshooting.title",
     summaryKey: "help.topics.troubleshooting.summary",
   },
+  {
+    id: "glossary",
+    titleKey: "help.topics.glossary.title",
+    summaryKey: "help.topics.glossary.summary",
+  },
 ];
 
 /** URL of the localized markdown for a topic, e.g. /docs/tasks.pt-BR.md. */

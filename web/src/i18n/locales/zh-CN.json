@@ -2965,5 +2965,7 @@
   "help.topics.system-configuration.title": "系统配置",
   "help.topics.system-configuration.summary": "LLM 配置、代理、技能与工具",
   "help.topics.troubleshooting.title": "故障排除",
-  "help.topics.troubleshooting.summary": "常见错误、诊断与支持"
+  "help.topics.troubleshooting.summary": "常见错误、诊断与支持",
+  "help.topics.glossary.title": "术语表",
+  "help.topics.glossary.summary": "ARTEX 术语及其含义"
 }
