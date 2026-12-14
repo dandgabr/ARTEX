@@ -11,6 +11,7 @@ import {
   Globe,
   LayoutDashboard,
   type LucideIcon,
+  LifeBuoy,
   MessageSquare,
   Network,
   Plug,
@@ -123,6 +124,13 @@ export const sidebarItems: NavGroup[] = [
       { id: "chat-bridge", title: t("Chat bot"), url: "/system/chat-bridge", icon: Send },
       { id: "logs", title: t("Logs"), url: "/system/logs", icon: ScrollText },
       { id: "settings", title: t("System Settings"), url: "/system/settings", icon: Settings2 },
+    ],
+  },
+  {
+    id: 7,
+    label: t("Help"),
+    items: [
+      { id: "help-center", title: t("Help Center"), url: "/help", icon: LifeBuoy },
     ],
   },
 ];
