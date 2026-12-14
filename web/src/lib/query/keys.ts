@@ -1,4 +1,5 @@
 export const queryKeys = {
+  health: () => ["health"] as const,
   agents: () => ["agents"] as const,
   settings: () => ["settings"] as const,
   noiseStatus: () => ["noiseStatus"] as const,

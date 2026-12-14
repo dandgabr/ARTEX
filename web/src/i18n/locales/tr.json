@@ -2938,5 +2938,13 @@
   "Last completed pass: {time}": "Son tamamlanan işlem: {time}",
   "Configure an available LLM profile to run Dreamer.": "Dreamer’ı çalıştırmak için kullanılabilir bir LLM profili yapılandırın.",
   "The last attempt did not complete. It will retry within the normal limits.": "Son deneme tamamlanmadı. Normal sınırlar içinde yeniden denenecek.",
-  "View Dreamer candidates": "Dreamer adaylarını görüntüle"
+  "View Dreamer candidates": "Dreamer adaylarını görüntüle",
+  "Language: {language}. Change language": "Dil: {language}. Dili değiştir",
+  "Theme: {current}. Switch to {next}": "Tema: {current}. {next} temasına geç",
+  "Jump to page or section…": "Sayfa veya bölüme git…",
+  "Preferences restored to defaults": "Tercihler varsayılanlara sıfırlandı",
+  "Target gate posture warning": "Hedef onay durumu uyarısı",
+  "opens in a new tab": "yeni sekmede açılır",
+  "Back to tasks": "Görevlere dön",
+  "{count} pending approvals": "{count} bekleyen onay"
 }

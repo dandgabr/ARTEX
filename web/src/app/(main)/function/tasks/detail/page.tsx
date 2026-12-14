@@ -446,11 +446,11 @@ function TaskDetailInner() {
         ref={publishHeaderHeight}
         className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SidebarTrigger className="-ml-1" />
-          <Button asChild variant="ghost" size="icon" className="size-7">
-            <Link href="/function/tasks">
-              <ArrowLeftIcon />
+          <Button asChild variant="ghost" size="icon" className="size-8">
+            <Link href="/function/tasks" aria-label={t("Back to tasks")}>
+              <ArrowLeftIcon aria-hidden="true" />
             </Link>
           </Button>
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold" title={task.name || task.description}>
@@ -616,7 +616,18 @@ function publishHeaderHeight(header: HTMLElement | null) {
 // useSearchParams must sit under a Suspense boundary for static export.
 export default function TaskDetailPage() {
   return (
-    <React.Suspense fallback={null}>
+    <React.Suspense
+      fallback={
+        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur lg:px-6">
+          <SidebarTrigger className="-ml-1" />
+          <Button asChild variant="ghost" size="icon" className="size-8">
+            <Link href="/function/tasks" aria-label={t("Back to tasks")}>
+              <ArrowLeftIcon aria-hidden="true" />
+            </Link>
+          </Button>
+        </header>
+      }
+    >
       <TaskDetailInner />
     </React.Suspense>
   );

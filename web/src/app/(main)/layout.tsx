@@ -41,34 +41,32 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
       // by "cookie exists" alone, would bounce us from /login back to the main UI and ping-pong with this guard
       // in an infinite redirect → blank screen (triggered when cookie and localStorage disagree).
       auth.clearToken();
-      window.location.href = "/login";
+      window.location.replace("/login");
     }
   }, []);
 
-  const defaultOpen = typeof document === "undefined" ? true : getClientCookie("sidebar_state") !== "false";
-  const variant = readPref<SidebarVariant>(
-    "sidebar_variant",
-    SIDEBAR_VARIANT_VALUES,
-    PREFERENCE_DEFAULTS.sidebar_variant,
-  );
-  const collapsible = readPref<SidebarCollapsible>(
-    "sidebar_collapsible",
-    SIDEBAR_COLLAPSIBLE_VALUES,
-    PREFERENCE_DEFAULTS.sidebar_collapsible,
-  );
+  const [initialPrefs] = React.useState(() => ({
+    defaultOpen: typeof document === "undefined" ? true : getClientCookie("sidebar_state") !== "false",
+    variant: readPref<SidebarVariant>("sidebar_variant", SIDEBAR_VARIANT_VALUES, PREFERENCE_DEFAULTS.sidebar_variant),
+    collapsible: readPref<SidebarCollapsible>(
+      "sidebar_collapsible",
+      SIDEBAR_COLLAPSIBLE_VALUES,
+      PREFERENCE_DEFAULTS.sidebar_collapsible,
+    ),
+  }));
 
   if (!authed) return null;
 
   return (
     <SidebarProvider
-      defaultOpen={defaultOpen}
+      defaultOpen={initialPrefs.defaultOpen}
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 68)",
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant={variant} collapsible={collapsible} />
+      <AppSidebar variant={initialPrefs.variant} collapsible={initialPrefs.collapsible} />
       <SidebarInset
         className={cn(
           "[html[data-content-layout=centered]_&>*]:mx-auto",

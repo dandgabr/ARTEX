@@ -13,10 +13,15 @@ export function setClientCookie(key: string, value: string, days = 7) {
 }
 
 export function getClientCookie(key: string) {
-  return document.cookie
-    .split("; ")
-    .find((row) => row.startsWith(`${key}=`))
-    ?.split("=")[1];
+  const prefix = `${key}=`;
+  const match = document.cookie.split("; ").find((row) => row.startsWith(prefix));
+  if (!match) return undefined;
+  const raw = match.slice(prefix.length);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
 }
 
 export function deleteClientCookie(key: string) {

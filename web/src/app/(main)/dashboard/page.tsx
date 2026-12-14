@@ -27,6 +27,7 @@ import { formatTokens } from "@/lib/format";
 import { setVisibleInterval } from "@/lib/polling";
 import type { Activity } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useSpotlightGroup } from "@/hooks/use-spotlight-group";
 import { useActiveCompany } from "@/stores/company/company-store";
 
 import { dashboardPageReducer, initialDashboardPageState } from "./_state/dashboard-page.reducer";
@@ -34,9 +35,9 @@ import { dashboardPageReducer, initialDashboardPageState } from "./_state/dashbo
 // ── chart constants ───────────────────────────────────────────────────────────
 
 const dailyTrendConfig = {
-  input: { label: t("Input"), color: "hsl(217 91% 60%)" },
-  output: { label: t("Output"), color: "hsl(263 70% 60%)" },
-  cacheRead: { label: t("Cache read"), color: "hsl(160 60% 45%)" },
+  input: { label: t("Input"), color: "var(--chart-1)" },
+  output: { label: t("Output"), color: "var(--chart-3)" },
+  cacheRead: { label: t("Cache read"), color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -72,10 +73,10 @@ const ASSET_COLORS: Record<string, string> = {
 };
 
 function statusColor(code: number): string {
-  if (code < 300) return "text-emerald-500";
-  if (code < 400) return "text-blue-400";
-  if (code < 500) return "text-amber-400";
-  return "text-red-400";
+  if (code < 300) return "text-emerald-700 dark:text-emerald-400";
+  if (code < 400) return "text-blue-700 dark:text-blue-400";
+  if (code < 500) return "text-amber-700 dark:text-amber-400";
+  return "text-red-700 dark:text-red-400";
 }
 
 function statusBg(code: number): string {
@@ -88,7 +89,12 @@ function statusBg(code: number): string {
 // ── sub-components ────────────────────────────────────────────────────────────
 
 function LiveDot({ className }: { className?: string }) {
-  return <span className={cn("inline-block size-1.5 shrink-0 animate-pulse rounded-full bg-blue-400", className)} />;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("artex-telemetry-pulse inline-block size-1.5 shrink-0 rounded-full bg-ai-signal text-ai-signal", className)}
+    />
+  );
 }
 
 function SectionTitle({
@@ -114,6 +120,7 @@ function SectionTitle({
 // ── page ─────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  const kpiGridRef = useSpotlightGroup();
   // The sidebar's company switcher narrows the finding-derived panels to that
   // company (server-side `company` filter). Undefined means all companies.
   const company = useActiveCompany();
@@ -480,75 +487,75 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Row 1: 5 stat cards ── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div ref={kpiGridRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {/* Active tasks */}
-        <Card className="gap-1">
+        <Card data-spotlight className="artex-spotlight min-h-[104px] gap-1">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <TargetIcon className="size-3" /> {t("Active tasks")}
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <TargetIcon className="size-3.5" aria-hidden="true" /> {t("Active tasks")}
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tabular-nums">{tasksByStatus.running ?? 0}</span>
-              <span className="text-xs text-muted-foreground">/ {tasks.length}</span>
+              <span className="font-semibold text-2xl tabular-nums">{tasksByStatus.running ?? 0}</span>
+              <span className="text-muted-foreground text-xs">/ {tasks.length}</span>
             </div>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
+          <CardContent className="flex min-h-5 flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
             {(tasksByStatus.running ?? 0) > 0 && (
-              <span className="text-blue-400">{t("Exploring {count}", { count: tasksByStatus.running })}</span>
+              <span className="text-blue-700 dark:text-blue-400">{t("Exploring {count}", { count: tasksByStatus.running })}</span>
             )}
             {(tasksByStatus.paused ?? 0) > 0 && (
-              <span className="text-amber-400">{t("Paused {count}", { count: tasksByStatus.paused })}</span>
+              <span className="text-amber-700 dark:text-amber-400">{t("Paused {count}", { count: tasksByStatus.paused })}</span>
             )}
             {(tasksByStatus.done ?? 0) > 0 && (
-              <span className="text-emerald-400">{t("Completed {count}", { count: tasksByStatus.done })}</span>
+              <span className="text-emerald-700 dark:text-emerald-400">{t("Completed {count}", { count: tasksByStatus.done })}</span>
             )}
             {tasks.length === 0 && <span className="text-muted-foreground">{t("No tasks")}</span>}
           </CardContent>
         </Card>
 
         {/* Confirmed findings */}
-        <Card className="gap-1">
+        <Card data-spotlight className="artex-spotlight min-h-[104px] gap-1">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <BugIcon className="size-3" /> {t("Confirmed findings")}
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <BugIcon className="size-3.5" aria-hidden="true" /> {t("Confirmed findings")}
             </div>
-            <div className="text-2xl font-semibold tabular-nums">{findings.length}</div>
+            <div className="font-semibold text-2xl tabular-nums">{findings.length}</div>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2.5 text-[10px]">
-            <span className="text-rose-500">{t("Critical {count}", { count: findingsBySev.critical })}</span>
-            <span className="text-red-400">{t("High {count}", { count: findingsBySev.high })}</span>
-            <span className="text-amber-400">{t("Medium {count}", { count: findingsBySev.medium })}</span>
-            <span className="text-slate-400">{t("Low {count}", { count: findingsBySev.low })}</span>
+          <CardContent className="flex min-h-5 flex-wrap gap-2.5 text-xs">
+            <span className="text-rose-700 dark:text-rose-400">{t("Critical {count}", { count: findingsBySev.critical })}</span>
+            <span className="text-red-700 dark:text-red-400">{t("High {count}", { count: findingsBySev.high })}</span>
+            <span className="text-amber-700 dark:text-amber-400">{t("Medium {count}", { count: findingsBySev.medium })}</span>
+            <span className="text-slate-600 dark:text-slate-400">{t("Low {count}", { count: findingsBySev.low })}</span>
           </CardContent>
         </Card>
 
         {/* Asset nodes */}
-        <Card className="gap-1">
+        <Card data-spotlight className="artex-spotlight min-h-[104px] gap-1">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <NetworkIcon className="size-3" /> {t("Asset nodes")}
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <NetworkIcon className="size-3.5" aria-hidden="true" /> {t("Asset nodes")}
             </div>
-            <div className="text-2xl font-semibold tabular-nums">{totalAssets}</div>
+            <div className="font-semibold text-2xl tabular-nums">{totalAssets}</div>
           </CardHeader>
-          <CardContent className="text-[10px] text-muted-foreground">{t("Shared across tasks")}</CardContent>
+          <CardContent className="min-h-5 text-muted-foreground text-xs">{t("Shared across tasks")}</CardContent>
         </Card>
 
         {/* Traffic exchanges */}
-        <Card className="gap-1">
+        <Card data-spotlight className="artex-spotlight min-h-[104px] gap-1">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <ActivityIcon className="size-3" /> {t("Traffic exchanges")}
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <ActivityIcon className="size-3.5" aria-hidden="true" /> {t("Traffic exchanges")}
             </div>
-            <div className="text-2xl font-semibold tabular-nums">{traffic.length}</div>
+            <div className="font-semibold text-2xl tabular-nums">{traffic.length}</div>
           </CardHeader>
-          <CardContent className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <CardContent className="flex min-h-5 items-center gap-1.5 text-muted-foreground text-xs">
             {settings?.traffic_capture ? (
               <>
                 <LiveDot />
                 <span>{t("Recording")}</span>
               </>
             ) : (
-              <Link href="/system/settings" className="text-amber-500 hover:underline">
+              <Link href="/system/settings" className="text-amber-700 hover:underline dark:text-amber-400">
                 {t("Capture is off · required for provable findings")}
               </Link>
             )}
@@ -556,16 +563,16 @@ export default function DashboardPage() {
         </Card>
 
         {/* LLM usage */}
-        <Card className="gap-1">
+        <Card data-spotlight className="artex-spotlight col-span-2 min-h-[104px] gap-1 sm:col-span-1">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <ZapIcon className="size-3" /> {t("Token usage")}
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <ZapIcon className="size-3.5" aria-hidden="true" /> {t("Token usage")}
             </div>
-            <div className="text-2xl font-semibold tabular-nums">
+            <div className="font-semibold text-2xl tabular-nums">
               {formatTokens(displayedTokens.input + displayedTokens.output) || "—"}
             </div>
           </CardHeader>
-          <CardContent className="text-[10px] text-muted-foreground">
+          <CardContent className="min-h-5 text-muted-foreground text-xs">
             {t("In {input} (incl. cache {cache}) · Out {output}", {
               input: formatTokens(displayedTokens.input),
               cache: formatTokens(displayedTokens.cacheRead),
@@ -693,32 +700,32 @@ export default function DashboardPage() {
                     label: t("Input (uncached)"),
                     value: displayedTokens.input - displayedTokens.cacheRead,
                     barColor: dailyTrendConfig.input.color!,
-                    text: "text-blue-400",
+                    text: "text-blue-700 dark:text-blue-400",
                   },
                   {
                     label: t("Cache hits"),
                     value: displayedTokens.cacheRead,
                     barColor: dailyTrendConfig.cacheRead.color!,
-                    text: "text-emerald-400",
+                    text: "text-emerald-700 dark:text-emerald-400",
                   },
                   {
                     label: t("Output"),
                     value: displayedTokens.output,
                     barColor: dailyTrendConfig.output.color!,
-                    text: "text-violet-400",
+                    text: "text-violet-700 dark:text-violet-400",
                   },
                 ].map(({ label, value, barColor, text }) => {
-                  const pct = total > 0 ? (value / total) * 100 : 0;
+                  const pct = total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
                   return (
                     <div key={label}>
-                      <div className="mb-1 flex items-center justify-between text-[10px]">
+                      <div className="mb-1 flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">{label}</span>
                         <span className={cn("font-mono font-semibold tabular-nums", text)}>{formatTokens(value)}</span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{ width: `${pct}%`, background: barColor }}
+                          className="h-full w-full origin-left rounded-full transition-transform duration-[var(--motion-layout)] ease-[var(--ease-enter)]"
+                          style={{ transform: `scaleX(${pct})`, background: barColor }}
                         />
                       </div>
                     </div>
@@ -965,13 +972,14 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
+        <div className="overflow-x-auto">
         <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="border-b">
               {["Task", "Status", "Engine", "Goal progress", "In flight", "Last activity"].map((h) => (
                 <th
                   key={h}
-                  className="px-4 py-2 text-left text-[9px] font-semibold uppercase tracking-widest text-muted-foreground first:pl-4"
+                  className="px-4 py-2 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider first:pl-4"
                 >
                   {t(h)}
                 </th>
@@ -1034,6 +1042,7 @@ export default function DashboardPage() {
             )}
           </tbody>
         </table>
+        </div>
       </Card>
 
       {/* ── Row 5: Asset distribution | Traffic status codes | Interception & pending approvals ── */}
@@ -1050,16 +1059,16 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-2">
               {assetByType.map(([type, count]) => (
                 <div key={type} className="flex items-center gap-2 text-xs">
-                  <span className="w-8 shrink-0 text-right text-[10px] text-muted-foreground">
+                  <span className="w-24 shrink-0 truncate text-right text-muted-foreground text-xs">
                     {ASSET_TYPE_LABELS[type] ?? type}
                   </span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
-                      className={cn("h-full rounded-full", ASSET_COLORS[type] ?? "bg-slate-400")}
-                      style={{ width: `${(count / assetMax) * 100}%` }}
+                      className={cn("h-full w-full origin-left rounded-full transition-transform duration-[var(--motion-layout)] ease-[var(--ease-enter)]", ASSET_COLORS[type] ?? "bg-slate-400")}
+                      style={{ transform: `scaleX(${Math.max(0, Math.min(1, count / assetMax))})` }}
                     />
                   </div>
-                  <span className="w-4 text-right tabular-nums">{count}</span>
+                  <span className="min-w-7 text-right tabular-nums">{count}</span>
                 </div>
               ))}
             </div>

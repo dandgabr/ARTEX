@@ -220,7 +220,6 @@ export function ScrollToBottomButton({
   onClick: () => void;
   className?: string;
 }) {
-  if (!visible) return null;
   return (
     <Button
       type="button"
@@ -229,12 +228,16 @@ export function ScrollToBottomButton({
       onClick={onClick}
       aria-label={t("Scroll to end")}
       title={t("Scroll to end")}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      data-visible={visible}
       className={cn(
-        "absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-background/95 shadow-md backdrop-blur-sm hover:bg-muted",
+        "tactile-press absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-background/95 shadow-md backdrop-blur-sm transition-[opacity,transform] duration-[var(--motion-state)] ease-[var(--ease-enter)] hover:bg-muted",
+        visible ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-95 opacity-0",
         className,
       )}
     >
-      <ArrowDownIcon className="size-4" />
+      <ArrowDownIcon className="size-4" aria-hidden="true" />
     </Button>
   );
 }

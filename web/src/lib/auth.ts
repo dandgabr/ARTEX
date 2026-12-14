@@ -10,6 +10,48 @@ export interface CurrentUser {
   role: string;
 }
 
+export const FALLBACK_USER: CurrentUser = {
+  id: "1",
+  name: "ARTEX",
+  username: "artex",
+  email: "",
+  avatar: "",
+  role: "operator",
+};
+
+const authListeners = new Set<() => void>();
+
+function notifyAuthChange(): void {
+  for (const listener of authListeners) {
+    listener();
+  }
+}
+
+export function subscribeAuth(callback: () => void): () => void {
+  authListeners.add(callback);
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function") {
+    return () => {
+      authListeners.delete(callback);
+    };
+  }
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === TOKEN_KEY) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    authListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function decodeBase64UrlUtf8(segment: string): string {
+  const normalized = segment.replace(/-/g, "+").replace(/_/g, "/");
+  const padLen = (4 - (normalized.length % 4)) % 4;
+  const binary = atob(normalized + "=".repeat(padLen));
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
 // clearTokenCookie expires the route-guard cookie with the same attributes
 // setToken uses, so every path that ends a session leaves no cookie behind.
 function clearTokenCookie(): void {
@@ -23,8 +65,12 @@ export function clearSession(): void {
   if (typeof window === "undefined") return;
   localStorage.removeItem(TOKEN_KEY);
   clearTokenCookie();
+  notifyAuthChange();
   window.location.href = "/login";
 }
+
+let cachedToken: string | null | undefined;
+let cachedUser: CurrentUser = FALLBACK_USER;
 
 export const auth = {
   getToken(): string | null {
@@ -41,11 +87,13 @@ export const auth = {
     // sends on its own must not carry a credential.
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${TOKEN_KEY}=1; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+    notifyAuthChange();
   },
 
   clearToken(): void {
     localStorage.removeItem(TOKEN_KEY);
     clearTokenCookie();
+    notifyAuthChange();
   },
 
   // Parse the current user from the JWT payload's sub field; display only, no signature verification.
@@ -55,12 +103,20 @@ export const auth = {
     try {
       const parts = token.split(".");
       if (parts.length !== 3) return null;
-      // base64url → base64
-      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      const payload = JSON.parse(decodeBase64UrlUtf8(parts[1]));
       const username: string = payload.sub ?? "ARTEX";
       return { id: "1", name: username, username, email: "", avatar: "", role: "operator" };
     } catch {
       return null;
     }
+  },
+
+  // Stable snapshot for React's useSyncExternalStore.
+  getCurrentUserSnapshot(): CurrentUser {
+    const token = this.getToken();
+    if (token === cachedToken) return cachedUser;
+    cachedToken = token;
+    cachedUser = this.getCurrentUser() ?? FALLBACK_USER;
+    return cachedUser;
   },
 };

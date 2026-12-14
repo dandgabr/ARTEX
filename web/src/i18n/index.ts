@@ -23,15 +23,25 @@ export type Locale = "tr" | "en" | "fr" | "pt-BR" | "zh-CN" | "zh-TW" | "vi";
 // and for the static prerender, which has no browser.
 export const DEFAULT_LOCALE: Locale = "en";
 
-export const LOCALES: { code: Locale; label: string }[] = [
-  { code: "tr", label: "Türkçe" },
-  { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
-  { code: "pt-BR", label: "Português" },
-  { code: "zh-CN", label: "简体中文" },
-  { code: "zh-TW", label: "繁體中文（台灣）" },
-  { code: "vi", label: "Tiếng Việt" },
+export interface LocaleMeta {
+  code: Locale;
+  label: string;
+  short: string;
+}
+
+export const LOCALES: LocaleMeta[] = [
+  { code: "tr", label: "Türkçe", short: "TR" },
+  { code: "en", label: "English", short: "EN" },
+  { code: "fr", label: "Français", short: "FR" },
+  { code: "pt-BR", label: "Português", short: "PT" },
+  { code: "zh-CN", label: "简体中文", short: "中文" },
+  { code: "zh-TW", label: "繁體中文（台灣）", short: "繁中" },
+  { code: "vi", label: "Tiếng Việt", short: "VI" },
 ];
+
+export function getLocaleMeta(code: Locale): LocaleMeta {
+  return LOCALES.find((l) => l.code === code) ?? LOCALES[1];
+}
 
 const STORAGE_KEY = "artex.locale";
 

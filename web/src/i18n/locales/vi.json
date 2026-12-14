@@ -2938,5 +2938,13 @@
   "Last completed pass: {time}": "Lần xử lý hoàn tất gần nhất: {time}",
   "Configure an available LLM profile to run Dreamer.": "Hãy cấu hình một hồ sơ LLM khả dụng để chạy Dreamer.",
   "The last attempt did not complete. It will retry within the normal limits.": "Lần thử gần nhất chưa hoàn tất. Hệ thống sẽ thử lại trong giới hạn thông thường.",
-  "View Dreamer candidates": "Xem nội dung đề xuất của Dreamer"
+  "View Dreamer candidates": "Xem nội dung đề xuất của Dreamer",
+  "Language: {language}. Change language": "Ngôn ngữ: {language}. Thay đổi ngôn ngữ",
+  "Theme: {current}. Switch to {next}": "Giao diện: {current}. Chuyển sang {next}",
+  "Jump to page or section…": "Đi tới trang hoặc mục…",
+  "Preferences restored to defaults": "Đã khôi phục tùy chọn mặc định",
+  "Target gate posture warning": "Cảnh báo trạng thái kiểm soát mục tiêu",
+  "opens in a new tab": "mở trong tab mới",
+  "Back to tasks": "Quay lại danh sách tác vụ",
+  "{count} pending approvals": "{count} phê duyệt đang chờ"
 }
