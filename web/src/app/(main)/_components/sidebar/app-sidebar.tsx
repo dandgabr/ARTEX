@@ -57,10 +57,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <span className="truncate font-semibold text-sm tracking-tight">{APP_CONFIG.name}</span>
               </Link>
             </SidebarMenuButton>
-            <SidebarTrigger className="size-8 shrink-0 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden" />
+            <SidebarTrigger className="size-8 shrink-0 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuItem>
           <SidebarMenuItem className="hidden justify-center group-data-[collapsible=icon]:flex">
-            <SidebarTrigger className="size-8 text-muted-foreground hover:text-foreground" />
+            <SidebarTrigger className="size-8 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
           </SidebarMenuItem>
         </SidebarMenu>
         <CompanySwitcher />

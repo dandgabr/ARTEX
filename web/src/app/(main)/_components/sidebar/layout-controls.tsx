@@ -15,11 +15,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useServerHealth } from "@/hooks/use-server-health";
 import { LOCALES, type Locale, locale, setLocale, t } from "@/i18n";
 import { type FontKey, fontOptions } from "@/lib/fonts/registry";
-import type { ContentLayout, NavbarStyle, SidebarCollapsible, SidebarVariant } from "@/lib/preferences/layout";
+import type { ContentLayout, SidebarCollapsible, SidebarVariant } from "@/lib/preferences/layout";
 import {
   applyContentLayout,
   applyFont,
-  applyNavbarStyle,
   applySidebarCollapsible,
   applySidebarVariant,
 } from "@/lib/preferences/layout-utils";
@@ -40,8 +39,6 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
     setThemePreset,
     contentLayout,
     setContentLayout,
-    navbarStyle,
-    setNavbarStyle,
     variant,
     setSidebarVariant,
     collapsible,
@@ -57,8 +54,6 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
       setThemePreset: s.setThemePreset,
       contentLayout: s.contentLayout,
       setContentLayout: s.setContentLayout,
-      navbarStyle: s.navbarStyle,
-      setNavbarStyle: s.setNavbarStyle,
       variant: s.sidebarVariant,
       setSidebarVariant: s.setSidebarVariant,
       collapsible: s.sidebarCollapsible,
@@ -87,13 +82,6 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
     void persistPreference("content_layout", layout);
   };
 
-  const onNavbarStyleChange = (style: NavbarStyle | "") => {
-    if (!style) return;
-    applyNavbarStyle(style);
-    setNavbarStyle(style);
-    void persistPreference("navbar_style", style);
-  };
-
   const onSidebarStyleChange = (value: SidebarVariant | "") => {
     if (!value) return;
     setSidebarVariant(value);
@@ -119,7 +107,6 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
     onThemePresetChange(PREFERENCE_DEFAULTS.theme_preset);
     onThemeModeChange(PREFERENCE_DEFAULTS.theme_mode);
     onContentLayoutChange(PREFERENCE_DEFAULTS.content_layout);
-    onNavbarStyleChange(PREFERENCE_DEFAULTS.navbar_style);
     onSidebarStyleChange(PREFERENCE_DEFAULTS.sidebar_variant);
     onSidebarCollapseModeChange(PREFERENCE_DEFAULTS.sidebar_collapsible);
     onFontChange(PREFERENCE_DEFAULTS.font);
@@ -129,14 +116,14 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
   return (
     <div className="flex flex-col gap-5">
       <div className="space-y-1.5">
-        <h4 id={titleId} className="font-medium text-sm leading-none">
+        <p id={titleId} className="font-medium text-sm leading-none">
           {t("Preferences")}
-        </h4>
+        </p>
         <p id={descId} className="text-muted-foreground text-xs">
           {t("Customize your dashboard layout preferences.")}
         </p>
       </div>
-      <div className="space-y-3 **:data-[slot=toggle-group]:w-full **:data-[slot=toggle-group-item]:flex-1 **:data-[slot=toggle-group-item]:text-xs">
+      <div className="space-y-3 **:data-[slot=toggle-group]:w-full **:data-[slot=toggle-group-item]:min-w-0 **:data-[slot=toggle-group-item]:flex-1 **:data-[slot=toggle-group-item]:truncate **:data-[slot=toggle-group-item]:text-xs">
         <div className="space-y-1">
           <Label id={`${id}-lang-label`} htmlFor={`${id}-lang`} className="font-medium text-xs">
             {t("Language")}
@@ -259,28 +246,6 @@ function LayoutControlsBody({ titleId, descId }: { readonly titleId: string; rea
 
         <div className="space-y-1">
           <Label asChild className="font-medium text-xs">
-            <span id={`${id}-navbar-label`}>{t("Navbar Behavior")}</span>
-          </Label>
-          <ToggleGroup
-            size="sm"
-            spacing={0}
-            variant="outline"
-            type="single"
-            value={navbarStyle}
-            onValueChange={onNavbarStyleChange}
-            aria-labelledby={`${id}-navbar-label`}
-          >
-            <ToggleGroupItem value="sticky" aria-label={t("Sticky")}>
-              {t("Sticky")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="scroll" aria-label={t("Scroll")}>
-              {t("Scroll")}
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-
-        <div className="space-y-1">
-          <Label asChild className="font-medium text-xs">
             <span id={`${id}-sidebar-style-label`}>{t("Sidebar Style")}</span>
           </Label>
           <ToggleGroup
@@ -377,8 +342,7 @@ export function LayoutControls({
             variant="ghost"
             size="icon"
             aria-label={t("Preferences")}
-            title={t("Preferences")}
-            className="group tactile-press size-8 text-muted-foreground hover:text-foreground"
+            className="group tactile-press size-8 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
             <Settings
               aria-hidden="true"
@@ -391,9 +355,10 @@ export function LayoutControls({
         side={resolvedSide}
         align="end"
         sideOffset={hasAnchor ? 16 : 8}
+        collisionPadding={8}
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="max-h-[calc(100svh-1rem)] w-72 overflow-y-auto sm:w-80"
+        className="max-h-[min(calc(100svh-1rem),var(--radix-popover-content-available-height))] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto sm:w-80"
       >
         {resolvedOpen ? <LayoutControlsBody titleId={titleId} descId={descId} /> : null}
       </PopoverContent>

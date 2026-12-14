@@ -19,7 +19,7 @@ export function formatAppVersion(health?: Pick<ServerHealth, "version" | "build"
 export function useServerHealth() {
   const query = useQuery({
     queryKey: queryKeys.health(),
-    queryFn: () => api.health(),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => api.health(signal),
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
   });

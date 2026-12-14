@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { usePathname } from "next/navigation";
 
@@ -38,10 +38,12 @@ export function MainContent({ children }: { children: ReactNode }) {
   const sidebarCollapsible = usePreferencesStore((s) => s.sidebarCollapsible);
   const { latestVersion, isolationDegradedReason } = useServerHealth();
 
-  const [dismissedVersion, setDismissedVersion] = useState<string>(
-    () => getLocalStorageValue(UPDATE_DISMISSED_KEY) ?? "",
-  );
+  const [dismissedVersion, setDismissedVersion] = useState<string>("");
   const [showDegradedDetail, setShowDegradedDetail] = useState(false);
+
+  useEffect(() => {
+    setDismissedVersion(getLocalStorageValue(UPDATE_DISMISSED_KEY) ?? "");
+  }, []);
 
   const showUpdate = Boolean(latestVersion && dismissedVersion !== latestVersion);
   const fullBleed = isFullBleed(pathname);
@@ -126,9 +128,7 @@ export function MainContent({ children }: { children: ReactNode }) {
       ) : (
         <div className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
           {needsFloatingTrigger && (
-            <div className="mb-3 flex items-center">
-              <SidebarTrigger className="size-8 border bg-background/80 backdrop-blur-sm" />
-            </div>
+            <SidebarTrigger className="fixed top-3 left-3 z-40 size-9 border bg-background/90 shadow-sm backdrop-blur-sm hover:bg-accent hover:text-accent-foreground" />
           )}
           {children}
         </div>

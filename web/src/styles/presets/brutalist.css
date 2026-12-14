@@ -29,7 +29,7 @@ value: brutalist
   --chart-5: oklch(0.5931 0.2726 328.3634);
   --sidebar: oklch(0.9551 0 0);
   --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0.6489 0.237 26.9728);
+  --sidebar-primary: oklch(0.52 0.23 26.97);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.5635 0.2408 260.8178);
   --sidebar-accent-foreground: oklch(1 0 0);
@@ -50,9 +50,9 @@ value: brutalist
 .dark:root[data-theme-preset="brutalist"] {
   --background: oklch(0 0 0);
   --foreground: oklch(1 0 0);
-  --card: oklch(0.3211 0 0);
+  --card: oklch(0.2 0 0);
   --card-foreground: oklch(1 0 0);
-  --popover: oklch(0.3211 0 0);
+  --popover: oklch(0.22 0 0);
   --popover-foreground: oklch(1 0 0);
   --primary: oklch(0.7044 0.1872 23.1858);
   --primary-foreground: oklch(0 0 0);

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { EllipsisVertical, Globe, KeyRound, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { EllipsisVertical, KeyRound, LogOut, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -10,29 +10,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
-import { getLocaleMeta, LOCALES, type Locale, locale, setLocale, t } from "@/i18n";
+import { t } from "@/i18n";
 import { signOut } from "@/lib/api-fetch";
-import { persistPreference } from "@/lib/preferences/preferences-storage";
-import type { ThemeMode } from "@/lib/preferences/theme";
-import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { ChangePasswordDialog } from "./change-password-dialog";
-import { LayoutControls } from "./layout-controls";
-
-const THEME_MODES = [
-  { value: "light", label: t("Light"), icon: Sun },
-  { value: "dark", label: t("Dark"), icon: Moon },
-  { value: "system", label: t("System"), icon: Monitor },
-] as const;
 
 export function NavUser({
   user,
@@ -45,20 +30,9 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar();
   const [pwOpen, setPwOpen] = React.useState(false);
-  const [prefsOpen, setPrefsOpen] = React.useState(false);
-  // Set by the Preferences item. The panel opens only once the menu has closed
-  // (onCloseAutoFocus): opened earlier, the menu's own closing click and focus
-  // return count as an interaction outside the panel and close it again.
-  const openingPrefs = React.useRef(false);
-  const themeMode = usePreferencesStore((s) => s.themeMode);
-  const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
-  const activeLocale = getLocaleMeta(locale);
-
-  function handleThemeMode(value: string) {
-    const mode = value as ThemeMode;
-    setThemeMode(mode);
-    void persistPreference("theme_mode", mode);
-  }
+  // Open ChangePasswordDialog only after the DropdownMenu finishes closing so
+  // focus return from the menu does not race with the dialog focus trap.
+  const openingPw = React.useRef(false);
 
   function handleLogout() {
     // Revokes the session, clears the token and cookie, then a hard navigation
@@ -70,42 +44,35 @@ export function NavUser({
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <LayoutControls open={prefsOpen} onOpenChange={setPrefsOpen} side={isMobile ? "top" : "right"}>
-            <DropdownMenuTrigger asChild>
-              <SidebarMenuButton
-                size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              >
-                <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar || undefined} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">
-                    <UserRound className="size-4" aria-hidden="true" />
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-muted-foreground text-xs">{user.email}</span>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="rounded-md border border-sidebar-border bg-sidebar-accent/60 px-1.5 py-0.5 font-mono font-medium text-muted-foreground text-xs group-data-[collapsible=icon]:hidden"
-                >
-                  {activeLocale.short}
-                </span>
-                <EllipsisVertical className="ml-auto size-4" aria-hidden="true" />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-          </LayoutControls>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              size="lg"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            >
+              <Avatar className="h-8 w-8 rounded-lg">
+                <AvatarImage src={user.avatar || undefined} alt={user.name} />
+                <AvatarFallback className="rounded-lg">
+                  <UserRound className="size-4" aria-hidden="true" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate text-muted-foreground text-xs">{user.email}</span>
+              </div>
+              <EllipsisVertical className="ml-auto size-4" aria-hidden="true" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
           <DropdownMenuContent
             className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-            side={isMobile ? "bottom" : "right"}
+            side={isMobile ? "top" : "right"}
             align="end"
             sideOffset={4}
+            collisionPadding={8}
             onCloseAutoFocus={(e) => {
-              if (openingPrefs.current) {
+              if (openingPw.current) {
                 e.preventDefault();
-                openingPrefs.current = false;
-                setPrefsOpen(true);
+                openingPw.current = false;
+                setPwOpen(true);
               }
             }}
           >
@@ -126,45 +93,9 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onSelect={() => {
-                openingPrefs.current = true;
+                openingPw.current = true;
               }}
             >
-              <Settings aria-hidden="true" />
-              {t("Preferences")}
-            </DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Globe aria-hidden="true" />
-                <span>{t("Language")}</span>
-                <span aria-hidden="true" className="ml-auto font-mono text-muted-foreground text-xs">
-                  {activeLocale.short}
-                </span>
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="min-w-44 rounded-lg">
-                <DropdownMenuRadioGroup value={locale} onValueChange={(next) => setLocale(next as Locale)}>
-                  {LOCALES.map((item) => (
-                    <DropdownMenuRadioItem key={item.code} value={item.code} className="justify-between gap-3">
-                      <span lang={item.code}>{item.label}</span>
-                      <span aria-hidden="true" className="font-mono text-muted-foreground text-xs">
-                        {item.short}
-                      </span>
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-muted-foreground text-xs">{t("Theme Mode")}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={themeMode} onValueChange={handleThemeMode}>
-              {THEME_MODES.map(({ value, label, icon: Icon }) => (
-                <DropdownMenuRadioItem key={value} value={value}>
-                  <Icon aria-hidden="true" />
-                  {label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setPwOpen(true)}>
               <KeyRound aria-hidden="true" />
               {t("Change password")}
             </DropdownMenuItem>

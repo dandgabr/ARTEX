@@ -2,40 +2,43 @@
 
 import { useEffect, useRef } from "react";
 
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+
 /**
- * Tracks pointer coordinates across a group of `[data-spotlight]` elements
- * with a single passive listener throttled via requestAnimationFrame.
- * Writes `--spot-x` / `--spot-y` directly to element styles (zero React re-renders)
- * and exits immediately on coarse pointers or prefers-reduced-motion.
+ * Tracks pointer coordinates on the currently hovered `[data-spotlight]` element
+ * inside the container using a single passive listener throttled via rAF.
+ * Writes `--spot-x` / `--spot-y` directly to element style (zero React re-renders)
+ * and disables automatically on coarse pointers or prefers-reduced-motion.
  */
 export function useSpotlightGroup<T extends HTMLElement = HTMLDivElement>() {
   const ref = useRef<T | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const container = ref.current;
-    if (!container || typeof window === "undefined") return;
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(pointer: coarse)").matches
-    ) {
-      return;
-    }
+    if (!container || typeof window === "undefined" || reducedMotion) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
 
     let rafId = 0;
+    let activeTarget: HTMLElement | null = null;
     let lastX = 0;
     let lastY = 0;
 
     const update = () => {
       rafId = 0;
-      const targets = container.querySelectorAll<HTMLElement>("[data-spotlight]");
-      const rects = Array.from(targets, (el) => ({ el, rect: el.getBoundingClientRect() }));
-      for (const { el, rect } of rects) {
-        el.style.setProperty("--spot-x", `${lastX - rect.left}px`);
-        el.style.setProperty("--spot-y", `${lastY - rect.top}px`);
-      }
+      if (!activeTarget) return;
+      const rect = activeTarget.getBoundingClientRect();
+      activeTarget.style.setProperty("--spot-x", `${lastX - rect.left}px`);
+      activeTarget.style.setProperty("--spot-y", `${lastY - rect.top}px`);
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-spotlight]") ?? null;
+      if (!target || !container.contains(target)) {
+        activeTarget = null;
+        return;
+      }
+      activeTarget = target;
       lastX = e.clientX;
       lastY = e.clientY;
       if (!rafId) {
@@ -44,6 +47,7 @@ export function useSpotlightGroup<T extends HTMLElement = HTMLDivElement>() {
     };
 
     const onPointerLeave = () => {
+      activeTarget = null;
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -57,7 +61,7 @@ export function useSpotlightGroup<T extends HTMLElement = HTMLDivElement>() {
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, []);
+  }, [reducedMotion]);
 
   return ref;
 }

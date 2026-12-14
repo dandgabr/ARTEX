@@ -80,6 +80,7 @@ export const auth = {
   },
 
   setToken(token: string): void {
+    if (typeof window === "undefined") return;
     localStorage.setItem(TOKEN_KEY, token);
     // Also write a cookie for the Next.js route guard (src/proxy.ts), which only
     // checks that it is present. It holds a marker, not the token: the API takes
@@ -91,6 +92,7 @@ export const auth = {
   },
 
   clearToken(): void {
+    if (typeof window === "undefined") return;
     localStorage.removeItem(TOKEN_KEY);
     clearTokenCookie();
     notifyAuthChange();

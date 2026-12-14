@@ -408,6 +408,9 @@ html {
   .animate-pulse {
     animation: none !important;
   }
+  .animate-spin {
+    animation-duration: 6s !important;
+  }
 }
 
 @layer utilities {
@@ -482,6 +485,7 @@ html {
   .artex-tool-card {
     position: relative;
     overflow: hidden;
+    contain: layout style;
     transition:
       border-color var(--motion-state) var(--ease-standard),
       background-color var(--motion-state) var(--ease-standard);
@@ -497,7 +501,7 @@ html {
       animation: artex-shimmer var(--motion-telemetry) linear infinite;
       pointer-events: none;
     }
-    .artex-tool-card[data-tool-state="output-available"]::after {
+    .artex-tool-card[data-just-completed="true"]::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -542,15 +546,18 @@ html {
   }
 
   .tactile-press {
-    transition: transform var(--motion-instant) var(--ease-standard);
+    transition: scale var(--motion-instant) var(--ease-standard), background-color var(--motion-state) var(--ease-standard), color var(--motion-state) var(--ease-standard);
   }
   .tactile-press:active:not(:disabled) {
-    transform: scale(var(--motion-scale-press));
+    scale: var(--motion-scale-press);
+    translate: 0 0;
   }
-  .tactile-icon-enter {
-    animation: artex-icon-pop var(--motion-state) var(--ease-tactile);
-  }
-  .tactile-label-enter {
-    animation: artex-label-swap var(--motion-state) var(--ease-enter);
+  @media (prefers-reduced-motion: no-preference) {
+    .tactile-icon-enter {
+      animation: artex-icon-pop var(--motion-state) var(--ease-tactile);
+    }
+    .tactile-label-enter {
+      animation: artex-label-swap var(--motion-state) var(--ease-enter);
+    }
   }
 }

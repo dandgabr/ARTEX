@@ -102,7 +102,7 @@ export function ChangePasswordDialog({
             <DialogTitle>{t("Change password")}</DialogTitle>
             <DialogDescription>
               {descBefore}
-              <b>ARTEX</b>
+              <strong>ARTEX</strong>
               {descAfter}
             </DialogDescription>
           </DialogHeader>

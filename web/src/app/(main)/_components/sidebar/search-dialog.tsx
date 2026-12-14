@@ -17,6 +17,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { useSidebar } from "@/components/ui/sidebar";
 import { t } from "@/i18n";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
@@ -82,7 +83,11 @@ export function SearchDialog() {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [isMac, setIsMac] = React.useState(false);
+  const { setOpenMobile } = useSidebar();
   const router = useRouter();
+
+  const groupedSearchItems = React.useMemo(() => groupBy(searchItems), []);
+  const groupedRecommendations = React.useMemo(() => groupBy(recommendations), []);
 
   React.useEffect(() => {
     const platform =
@@ -94,7 +99,7 @@ export function SearchDialog() {
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "j" && (e.metaKey || e.ctrlKey) && !e.altKey) {
+      if (e.key.toLowerCase() === "j" && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
         e.preventDefault();
         setOpen((prev) => !prev);
       }
@@ -111,6 +116,7 @@ export function SearchDialog() {
   const handleSelect = (item: SearchItem) => {
     if (item.disabled) return;
     handleOpenChange(false);
+    setOpenMobile(false);
     if (item.newTab) {
       window.open(item.url, "_blank", "noopener,noreferrer");
     } else {
@@ -118,8 +124,10 @@ export function SearchDialog() {
     }
   };
 
-  const renderGroups = (items: SearchItem[]) =>
-    groupBy(items).map(({ group, items: groupItems }, index) => (
+  const shortcutLabel = isMac ? "⌘J" : "Ctrl+J";
+
+  const renderGroups = (groups: { group: string; items: SearchItem[] }[]) =>
+    groups.map(({ group, items: groupItems }, index) => (
       <React.Fragment key={group}>
         {index > 0 && <CommandSeparator />}
         <CommandGroup heading={group}>
@@ -147,15 +155,16 @@ export function SearchDialog() {
         variant="outline"
         size="sm"
         aria-label={t("Search")}
+        title={`${t("Search")} (${shortcutLabel})`}
         aria-keyshortcuts="Control+J Meta+J"
-        className="tactile-press h-8 w-full justify-between gap-2 border-sidebar-border/70 bg-sidebar-accent/35 px-2.5 font-normal text-muted-foreground text-xs hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        className="tactile-press h-8 w-full justify-between gap-2 border-sidebar-border/70 bg-sidebar-accent/35 px-2.5 font-normal text-sidebar-foreground/75 text-xs hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Search className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate group-data-[collapsible=icon]:hidden">{t("Search")}</span>
         </span>
-        <kbd className="hidden h-5 select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-medium font-mono text-xs sm:inline-flex group-data-[collapsible=icon]:hidden">
-          {isMac ? "⌘J" : "Ctrl+J"}
+        <kbd className="hidden h-5 select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-medium font-mono text-xs group-data-[collapsible=icon]:hidden sm:inline-flex">
+          {shortcutLabel}
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={handleOpenChange}>
@@ -163,7 +172,7 @@ export function SearchDialog() {
           <CommandInput placeholder={t("Jump to page or section…")} value={query} onValueChange={setQuery} />
           <CommandList>
             <CommandEmpty>{t("No results found.")}</CommandEmpty>
-            {query ? renderGroups(searchItems) : renderGroups(recommendations)}
+            {query ? renderGroups(groupedSearchItems) : renderGroups(groupedRecommendations)}
           </CommandList>
         </Command>
       </CommandDialog>

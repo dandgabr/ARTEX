@@ -241,13 +241,13 @@ export function openSSE(path: string): SSEStream {
 
 const get = <T>(p: string) => http<T>(p);
 const post = <T>(p: string, body?: unknown) =>
-  http<T>(p, { method: "POST", body: body ? JSON.stringify(body) : undefined });
+  http<T>(p, { method: "POST", body: body !== undefined ? JSON.stringify(body) : undefined });
 const put = <T>(p: string, body?: unknown) =>
-  http<T>(p, { method: "PUT", body: body ? JSON.stringify(body) : undefined });
+  http<T>(p, { method: "PUT", body: body !== undefined ? JSON.stringify(body) : undefined });
 const patch = <T>(p: string, body?: unknown) =>
-  http<T>(p, { method: "PATCH", body: body ? JSON.stringify(body) : undefined });
+  http<T>(p, { method: "PATCH", body: body !== undefined ? JSON.stringify(body) : undefined });
 const del = <T>(p: string, body?: unknown) =>
-  http<T>(p, { method: "DELETE", body: body ? JSON.stringify(body) : undefined });
+  http<T>(p, { method: "DELETE", body: body !== undefined ? JSON.stringify(body) : undefined });
 
 // Go serializes nil slices as JSON null — coerce to [].
 const arr = <T>(x: T[] | null | undefined): T[] => x ?? [];
@@ -345,7 +345,7 @@ export const api = {
   // build.commit fills in the source revision for local builds, so the UI
   // can show `dev (abc1234)` instead of a version that identifies nothing.
   // isolation: result of the startup agent isolation self-test; "degraded" shows a banner on every page.
-  health: () => get<ServerHealth>("/health"),
+  health: (signal?: AbortSignal) => http<ServerHealth>("/health", { signal }),
   targetGatePosture: (signal?: AbortSignal) =>
     http<{
       ungated_unfinished_tasks: number;

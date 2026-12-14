@@ -35,17 +35,22 @@ import { formatBytes } from "@/lib/format";
 import type { Activity } from "@/lib/types";
 
 // ---- per-agent lane color (planner + work#1/#2/#3 …) ---------------------------
-const workerColors = ["bg-sky-600", "bg-violet-600", "bg-teal-600", "bg-pink-600", "bg-orange-600"];
+const workerColors = [
+  "bg-sky-600 text-white",
+  "bg-violet-600 text-white",
+  "bg-teal-600 text-white",
+  "bg-pink-600 text-white",
+  "bg-orange-600 text-white",
+];
 function workerColor(name: string): string {
-  if (name === "planner") return "bg-amber-600"; // the intent generator, distinct
-  if (name === "mainagent") return "bg-primary";
+  if (name === "planner") return "bg-amber-600 text-white"; // the intent generator, distinct
+  if (name === "mainagent") return "bg-primary text-primary-foreground";
   const m = /#(\d+)/.exec(name);
   const i = m ? (parseInt(m[1], 10) - 1) % workerColors.length : 0;
   return workerColors[Math.max(0, i)];
 }
 
-const chip = (worker: string) =>
-  "mt-0.5 shrink-0 rounded px-1 text-[9px] font-medium text-white " + workerColor(worker);
+const chip = (worker: string) => "mt-0.5 shrink-0 rounded px-1 text-[10px] font-medium " + workerColor(worker);
 
 // useInView latches true when the ref'd element first comes within `rootMargin` of
 // the enclosing scroll viewport. Blocks that always show their full body (user
@@ -281,9 +286,9 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
         <div className="flex min-w-0 items-start gap-2">
           <ShieldAlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-1.5 font-medium">
+            <div className="flex flex-wrap items-center gap-1.5 font-medium">
               <span className="text-amber-700 dark:text-amber-400">{t("Approval request")}</span>
-              <code className="rounded bg-amber-100 px-1 font-mono text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+              <code className="max-w-full truncate rounded bg-amber-100 px-1 font-mono text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
                 {toolName}
               </code>
               {pendingId && <span className="text-muted-foreground">#{pendingId}</span>}
@@ -485,6 +490,24 @@ function ToolBlock({
     };
   }, [focused, open, detail]);
 
+  const [hasOpened, setHasOpened] = React.useState(open);
+  const wasRunningRef = React.useRef(running);
+  const [justCompleted, setJustCompleted] = React.useState(false);
+
+  React.useEffect(() => {
+    if (open) setHasOpened(true);
+  }, [open]);
+
+  React.useEffect(() => {
+    if (wasRunningRef.current && !running && !result?.is_error) {
+      setJustCompleted(true);
+      const timer = window.setTimeout(() => setJustCompleted(false), 420);
+      wasRunningRef.current = running;
+      return () => window.clearTimeout(timer);
+    }
+    wasRunningRef.current = running;
+  }, [running, result?.is_error]);
+
   function toggle() {
     setOpen((o) => !o);
   }
@@ -495,6 +518,7 @@ function ToolBlock({
     <section
       ref={targetRef}
       data-tool-state={toolState}
+      data-just-completed={justCompleted ? "true" : undefined}
       aria-busy={running || undefined}
       aria-label={focused ? t("Focused tool call #{seq}", { seq: use?.seq ?? "" }) : undefined}
       className={
@@ -512,7 +536,7 @@ function ToolBlock({
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex w-full items-start gap-2 rounded py-1 text-left transition-colors duration-[var(--motion-state)] hover:bg-muted/40"
+        className="flex w-full items-start gap-2 rounded py-1.5 text-left transition-colors duration-[var(--motion-state)] hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="mt-0.5 text-muted-foreground" aria-hidden="true">
           {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
@@ -522,19 +546,21 @@ function ToolBlock({
           className={"mt-0.5 size-3.5 shrink-0 " + (running ? "text-sky-600 dark:text-sky-400" : statusTone)}
         />
         {showWorker && <span className={chip(group.worker)}>{group.worker}</span>}
-        <span className="shrink-0 font-medium text-sky-700 dark:text-sky-400">{rawToolName || t("Tool")}</span>
+        <span className="max-w-[12rem] shrink-0 truncate font-medium text-sky-700 dark:text-sky-400">
+          {rawToolName || t("Tool")}
+        </span>
         {cmd && <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">{cmd}</span>}
         <span className={"ml-auto shrink-0 font-medium " + statusTone}>{statusText}</span>
       </button>
       <div className="artex-accordion" data-open={open}>
-        <div className="artex-accordion-inner">
-          {open && detail?.bashExit127 && (
-            <p className="mb-1 ml-7 text-muted-foreground" role="status">
+        <div className="artex-accordion-inner" aria-hidden={!open} inert={!open}>
+          {hasOpened && detail?.bashExit127 && (
+            <p className="mb-1 ml-2 text-muted-foreground sm:ml-7" role="status">
               {t("Bash reported exit code 127. Check whether the command or its interpreter is available in this runtime.")}
             </p>
           )}
-          {open && (
-            <pre className="mb-1 ml-7 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed">
+          {hasOpened && (
+            <pre className="mb-1 ml-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed sm:ml-7">
               {detail?.text ?? t("Loading…")}
             </pre>
           )}
@@ -587,28 +613,43 @@ function MessageBlock({
     };
   }, [open, detailKey, group.steps, getDetail]);
 
+  const [hasOpened, setHasOpened] = React.useState(open);
+
+  React.useEffect(() => {
+    if (open) setHasOpened(true);
+  }, [open]);
+
   function toggle() {
     setOpen((o) => !o);
   }
 
   return (
     <div className="text-xs">
-      <button type="button" onClick={toggle} className="flex w-full items-start gap-2 py-1 text-left hover:bg-muted/40">
-        <span className="mt-0.5 text-muted-foreground">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex w-full items-start gap-2 rounded py-1.5 text-left transition-colors duration-[var(--motion-state)] hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="mt-0.5 text-muted-foreground" aria-hidden="true">
           {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
         </span>
-        <Icon className={"mt-0.5 size-3.5 shrink-0 " + tone} />
+        <Icon aria-hidden="true" className={"mt-0.5 size-3.5 shrink-0 " + tone} />
         {showWorker && <span className={chip(group.worker)}>{group.worker}</span>}
         <span className={"min-w-0 flex-1 truncate " + tone}>
           {body}
-          {hasThinking && <span className="ml-1 text-[10px] text-muted-foreground">· {t("includes thinking")}</span>}
+          {hasThinking && <span className="ml-1 text-[11px] text-muted-foreground">· {t("includes thinking")}</span>}
         </span>
       </button>
-      {open && (
-        <pre className="ml-7 mb-1 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed">
-          {detail ?? t("Loading…")}
-        </pre>
-      )}
+      <div className="artex-accordion" data-open={open}>
+        <div className="artex-accordion-inner" aria-hidden={!open} inert={!open}>
+          {hasOpened && (
+            <pre className="mb-1 ml-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px] leading-relaxed sm:ml-7">
+              {detail ?? t("Loading…")}
+            </pre>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
