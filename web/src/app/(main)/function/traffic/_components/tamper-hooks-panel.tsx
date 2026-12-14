@@ -323,7 +323,7 @@ export function TamperHooksPanel({ recentExchanges = [] }: { recentExchanges?: T
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {!enabledByEnv && (
         <Alert className="border-amber-500/40 bg-amber-500/10 py-2.5">
-          <AlertTriangleIcon className="size-4 text-amber-500" />
+          <AlertTriangleIcon className="size-4 text-amber-700 dark:text-amber-400" />
           <AlertDescription className="text-xs">
             {t(
               "Live hook execution is disabled (ARTEX_TAMPER_HOOKS_ENABLED is off). You can create, edit, version, and dry-run hooks, but none will run on live proxy traffic until enabled.",
@@ -991,7 +991,7 @@ export function TamperHooksPanel({ recentExchanges = [] }: { recentExchanges?: T
 
                 {dryRun.exchangeWarning && (
                   <Alert className="border-amber-500/40 bg-amber-500/10 py-2">
-                    <AlertTriangleIcon className="size-4 text-amber-500" />
+                    <AlertTriangleIcon className="size-4 text-amber-700 dark:text-amber-400" />
                     <AlertDescription className="text-xs">{dryRun.exchangeWarning}</AlertDescription>
                   </Alert>
                 )}
@@ -1142,7 +1142,7 @@ export function TamperHooksPanel({ recentExchanges = [] }: { recentExchanges?: T
                                   {masked ? (
                                     <Badge
                                       variant="outline"
-                                      className="border-amber-500/50 text-amber-600 dark:text-amber-400"
+                                      className="border-amber-500/50 text-amber-700 dark:text-amber-400"
                                     >
                                       {t("Masked (HMAC)")}
                                     </Badge>

@@ -69,7 +69,7 @@ const KIND_META: Record<string, KindMeta> = {
     label: t("Goal"),
     icon: TargetIcon,
     dot: "bg-emerald-500",
-    chip: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
   },
   intent: {
     label: t("Intent"),
@@ -81,7 +81,7 @@ const KIND_META: Record<string, KindMeta> = {
     label: t("Fact"),
     icon: FlaskConicalIcon,
     dot: "bg-amber-500",
-    chip: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    chip: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
   },
   finding: {
     label: t("Vulnerability"),

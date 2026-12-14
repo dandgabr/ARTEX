@@ -349,12 +349,14 @@ function AssetSheet({
                   <DetailRow label={t("Test status")}>
                     {node.in_scope ? (
                       node.tested ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">{t("Tested")}</span>
+                        <span className="text-emerald-700 dark:text-emerald-400">{t("Tested")}</span>
                       ) : (
-                        <span className="text-neutral-500">{t("Untested")}</span>
+                        <span className="text-neutral-500 dark:text-neutral-400">{t("Untested")}</span>
                       )
                     ) : (
-                      <span className="text-neutral-400">{t("Out of scope (connecting node)")}</span>
+                      <span className="text-neutral-400 dark:text-neutral-300">
+                        {t("Out of scope (connecting node)")}
+                      </span>
                     )}
                   </DetailRow>
                   <DetailRow label={t("Domain")}>{node.domain}</DetailRow>
@@ -644,7 +646,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
                 <>
                   {" "}
                   · {t("Tested")}{" "}
-                  <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{tested}</span>
+                  <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{tested}</span>
                 </>
               )}
             </span>

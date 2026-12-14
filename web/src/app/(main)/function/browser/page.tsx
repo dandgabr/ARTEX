@@ -308,7 +308,7 @@ export default function SharedBrowserPage() {
 
       {status.enabled && status.captcha && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm">
-          <ShieldAlertIcon className="size-4 text-amber-600 dark:text-amber-400" />
+          <ShieldAlertIcon className="size-4 text-amber-700 dark:text-amber-400" />
           <span>
             {t("Human check on this page: {kind}. The agent's page actions wait until you deal with it.", {
               kind: status.captcha.kind,

@@ -139,7 +139,7 @@ function ActionBadge({ action }: { action: InterceptAction }) {
   if (action === "allow") return <Badge variant="secondary">{t("Allow")}</Badge>;
   if (action === "deny") return <Badge variant="destructive">{t("Block")}</Badge>;
   return (
-    <Badge variant="outline" className="border-amber-400 text-amber-600">
+    <Badge variant="outline" className="border-amber-400 text-amber-700 dark:text-amber-400">
       {t("Ask")}
     </Badge>
   );
@@ -227,7 +227,9 @@ function JudgeCard() {
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <BotIcon className={`h-5 w-5 shrink-0 ${cfg.enabled ? "text-violet-600" : "text-muted-foreground"}`} />
+          <BotIcon
+            className={`h-5 w-5 shrink-0 ${cfg.enabled ? "text-violet-600 dark:text-violet-400" : "text-muted-foreground"}`}
+          />
           <div>
             <p className="text-sm font-semibold leading-tight">{t("Model fallback approval")}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -844,7 +846,7 @@ export default function InterceptPage() {
                 onChange={(e) => set({ pattern: e.target.value })}
               />
               {regexWarn && (
-                <p className="text-xs text-amber-600 mt-1">
+                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                   {tRich(
                     "Contains Go RE2 extended syntax (e.g. {example}); the browser cannot preview it, and the server validates on submission",
                     {
@@ -854,7 +856,7 @@ export default function InterceptPage() {
                 </p>
               )}
               {form.match_type === "argv" && (
-                <p className="text-xs text-amber-600 mt-1">
+                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                   {t("JSON array of 1 to 8 tokens: the program and its subcommands, no flags.")}{" "}
                   {tRich("Matches a single simple Bash command whose prefix is exactly {prefix}.", {
                     prefix: <code className="font-mono">{argvLabel(form.pattern)}</code>,
