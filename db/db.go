@@ -433,7 +433,36 @@ ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
 // declares `mcps: ScopeSentry`, which only takes effect once it's made visible and
 // that MCP is enabled/configured.
 var builtinSkillVisibility = map[string][]string{
-	"api-recon": {"pentest", "worker"},
+	// shipped tool/class skills
+	"api-recon":               {"pentest", "worker"},
+	"api-security":            {"pentest", "worker"},
+	"bbot-recon":              {"pentest"},
+	"codeaudit":               {"pentest", "worker"},
+	"third-party-code-review": {"pentest", "worker"},
+	"playwright-cli":          {"pentest"},
+	"ghidra":                  {"worker"},
+	"rea":                     {"worker"},
+	"patch-diff":              {"worker"},
+	"scopesentry":             {"worker"},
+	"edr-bypass-re":           {"worker"},
+	"gsc-sast":                {"pentest", "worker"},
+	"nuclei-scan":             {"pentest", "worker"},
+	"finding-evidence":        {"pentest", "worker"},
+	// methodology / discipline
+	"bug-bounty-methodology": {"pentest"},
+	"web-app-pentest":        {"pentest"},
+	"net-infra-pentest":      {"pentest"},
+	"pentest-scripting":      {"pentest"},
+	"ai-llm-pentest":         {"pentest"},
+	"ai-agentic-pentest":     {"pentest"},
+	"finding-discipline":     {"pentest", "worker"},
+	"traffic-evidence":       {"pentest", "worker"},
+	// specific-vulnerability namespace (vuln-*)
+	"vuln-web-injection":    {"pentest"},
+	"vuln-business-logic":   {"pentest"},
+	"vuln-active-directory": {"pentest"},
+	"vuln-exploit-dev":      {"pentest", "worker"},
+	"vuln-cve-php-lfi-rce":  {"pentest", "worker"},
 }
 
 // seedBuiltinSkillVisibility binds the shipped built-in skills to their default
