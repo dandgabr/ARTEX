@@ -2,24 +2,22 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 
-import { LifeBuoy, RefreshCw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
+import { LifeBuoy, RefreshCw } from "lucide-react";
+
+import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Markdown } from "@/components/markdown";
-import { t, locale } from "@/i18n";
+import { locale, t } from "@/i18n";
 import { docFallbackPath, docPath, HELP_TOPICS } from "@/lib/help-docs";
 import { cn } from "@/lib/utils";
 
 // Viewer states. `missing` is a soft failure of both the localized and the
 // fallback fetch (e.g. a topic removed from the index before the docs were
 // rebuilt) and renders an error card, never a spinner loop.
-type DocState =
-  | { kind: "loading" }
-  | { kind: "ready"; content: string; translated: boolean }
-  | { kind: "error" };
+type DocState = { kind: "loading" } | { kind: "ready"; content: string; translated: boolean } | { kind: "error" };
 
 // useSearchParams must sit under a Suspense boundary for static export.
 export default function HelpPage() {
@@ -32,11 +30,10 @@ export default function HelpPage() {
 function HelpContent() {
   const searchParams = useSearchParams();
   const topicParam = searchParams.get("topic") ?? "";
-  const topic =
-    HELP_TOPICS.find((item) => item.id === topicParam) ?? HELP_TOPICS[0];
+  const topic = HELP_TOPICS.find((item) => item.id === topicParam) ?? HELP_TOPICS[0];
 
   const [state, setState] = useState<DocState>({ kind: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const [_attempt, setAttempt] = useState(0);
 
   const selectTopic = useCallback((id: string) => {
     const url = new URL(window.location.href);
@@ -48,7 +45,7 @@ function HelpContent() {
   useEffect(() => {
     let cancelled = false;
     setState({ kind: "loading" });
-    (async () => {
+    void (async () => {
       try {
         const res = await fetch(docPath(topic.id, locale));
         if (res.ok) {
@@ -70,7 +67,7 @@ function HelpContent() {
     return () => {
       cancelled = true;
     };
-  }, [topic.id, attempt]);
+  }, [topic.id]);
 
   return (
     <div className="flex flex-1 flex-col gap-4 pb-6">
@@ -82,7 +79,7 @@ function HelpContent() {
       </div>
 
       <div className="flex flex-1 flex-col gap-4 lg:flex-row">
-        <nav aria-label={t("Help")} className="lg:w-56 shrink-0">
+        <nav aria-label={t("Help")} className="shrink-0 lg:w-56">
           <ul className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
             {HELP_TOPICS.map((item) => (
               <li key={item.id} className="shrink-0 lg:shrink">
@@ -92,7 +89,7 @@ function HelpContent() {
                   onClick={() => item.id !== topic.id && selectTopic(item.id)}
                   className={cn(
                     "w-full rounded-md border px-3 py-2 text-left text-sm transition-colors",
-                    "hover:bg-accent focus-visible:outline-ring/60 focus-visible:outline-2",
+                    "hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring/60",
                     item.id === topic.id ? "border-primary/30 bg-accent" : "border-transparent",
                   )}
                 >
@@ -119,7 +116,11 @@ function HelpContent() {
             {state.kind === "loading" && (
               <div className="space-y-2" aria-busy="true">
                 {[0, 1, 2, 3].map((n) => (
-                  <div key={n} className="h-4 w-full animate-pulse rounded bg-muted" style={{ width: `${88 - n * 9}%` }} />
+                  <div
+                    key={n}
+                    className="h-4 w-full animate-pulse rounded bg-muted"
+                    style={{ width: `${88 - n * 9}%` }}
+                  />
                 ))}
                 <span className="sr-only">{t("help.loading")}</span>
               </div>
@@ -133,7 +134,7 @@ function HelpContent() {
               </div>
             )}
             {state.kind === "ready" && (
-              <div className="max-w-3xl text-sm leading-relaxed [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:font-medium [&_p]:my-2 [&_li]:my-1 [&_table]:my-3">
+              <div className="max-w-3xl text-sm leading-relaxed [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:font-semibold [&_h2]:text-base [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:font-medium [&_li]:my-1 [&_p]:my-2 [&_table]:my-3">
                 <Markdown text={state.content} />
               </div>
             )}

@@ -1,8 +1,8 @@
 import ts from "typescript";
 
 import assert from "node:assert/strict";
-import path from "node:path";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -18,7 +18,6 @@ function loadHelpDocs() {
   vm.runInNewContext(output, { exports });
   return exports;
 }
-
 
 test("six topics with stable ids and i18n keys", () => {
   const { HELP_TOPICS } = loadHelpDocs();

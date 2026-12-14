@@ -21,12 +21,24 @@ export interface HelpTopic {
 }
 
 export const HELP_TOPICS: HelpTopic[] = [
-  { id: "getting-started", titleKey: "help.topics.getting-started.title", summaryKey: "help.topics.getting-started.summary" },
+  {
+    id: "getting-started",
+    titleKey: "help.topics.getting-started.title",
+    summaryKey: "help.topics.getting-started.summary",
+  },
   { id: "tasks", titleKey: "help.topics.tasks.title", summaryKey: "help.topics.tasks.summary" },
   { id: "findings", titleKey: "help.topics.findings.title", summaryKey: "help.topics.findings.summary" },
   { id: "reports", titleKey: "help.topics.reports.title", summaryKey: "help.topics.reports.summary" },
-  { id: "system-configuration", titleKey: "help.topics.system-configuration.title", summaryKey: "help.topics.system-configuration.summary" },
-  { id: "troubleshooting", titleKey: "help.topics.troubleshooting.title", summaryKey: "help.topics.troubleshooting.summary" },
+  {
+    id: "system-configuration",
+    titleKey: "help.topics.system-configuration.title",
+    summaryKey: "help.topics.system-configuration.summary",
+  },
+  {
+    id: "troubleshooting",
+    titleKey: "help.topics.troubleshooting.title",
+    summaryKey: "help.topics.troubleshooting.summary",
+  },
 ];
 
 /** URL of the localized markdown for a topic, e.g. /docs/tasks.pt-BR.md. */
