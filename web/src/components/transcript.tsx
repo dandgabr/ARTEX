@@ -284,7 +284,10 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2">
-          <ShieldAlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <ShieldAlertIcon
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
           <div className="min-w-0 space-y-0.5">
             <div className="flex flex-wrap items-center gap-1.5 font-medium">
               <span className="text-amber-700 dark:text-amber-400">{t("Approval request")}</span>
@@ -556,7 +559,9 @@ function ToolBlock({
         <div className="artex-accordion-inner" aria-hidden={!open} inert={!open}>
           {hasOpened && detail?.bashExit127 && (
             <p className="mb-1 ml-2 text-muted-foreground sm:ml-7" role="status">
-              {t("Bash reported exit code 127. Check whether the command or its interpreter is available in this runtime.")}
+              {t(
+                "Bash reported exit code 127. Check whether the command or its interpreter is available in this runtime.",
+              )}
             </p>
           )}
           {hasOpened && (

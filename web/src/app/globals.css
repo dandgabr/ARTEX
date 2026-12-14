@@ -80,22 +80,22 @@ Used when no data-theme-preset is set or when 'default' is selected. */
   --border: oklch(0.895 0.01 255);
   --input: oklch(0.865 0.012 255);
   --ring: oklch(0.52 0.165 258);
-  --chart-1: oklch(0.50 0.165 258);
+  --chart-1: oklch(0.5 0.165 258);
   --chart-2: oklch(0.54 0.135 178);
-  --chart-3: oklch(0.52 0.160 292);
-  --chart-4: oklch(0.60 0.155 62);
+  --chart-3: oklch(0.52 0.16 292);
+  --chart-4: oklch(0.6 0.155 62);
   --chart-5: oklch(0.53 0.185 22);
   --sidebar: oklch(0.968 0.006 255);
   --sidebar-foreground: oklch(0.19 0.015 258);
   --sidebar-primary: oklch(0.46 0.165 258);
   --sidebar-primary-foreground: oklch(0.99 0.002 255);
   --sidebar-accent: oklch(0.935 0.018 255);
-  --sidebar-accent-foreground: oklch(0.20 0.025 258);
-  --sidebar-border: oklch(0.90 0.01 255);
+  --sidebar-accent-foreground: oklch(0.2 0.025 258);
+  --sidebar-border: oklch(0.9 0.01 255);
   --sidebar-ring: oklch(0.52 0.165 258);
 
   /* AI-Native restrained signal & surface tokens */
-  --ai-signal: oklch(0.50 0.14 215);
+  --ai-signal: oklch(0.5 0.14 215);
   --ai-glow: oklch(0.52 0.165 258 / 12%);
   --ai-border-highlight: oklch(0.52 0.165 258 / 24%);
   --ai-surface-gradient: linear-gradient(180deg, oklch(0.995 0.004 255) 0%, oklch(0.978 0.008 255) 100%);
@@ -132,10 +132,32 @@ Used when no data-theme-preset is set or when 'default' is selected. */
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --ease-tactile: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-spring: linear(
-      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
-      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
-      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
-      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141,
+      0.281 6.7%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077,
+      1.121,
+      1.149 24.3%,
+      1.159,
+      1.163,
+      1.161,
+      1.154 29.9%,
+      1.129 32.8%,
+      1.051 39.6%,
+      1.017 43.1%,
+      0.991,
+      0.977 51%,
+      0.974 53.8%,
+      0.975 57.1%,
+      0.997 69.8%,
+      1.003 76.9%,
+      1.004 83.8%,
+      1
     );
     --motion-shift-sm: 4px;
     --motion-shift-md: 8px;
@@ -164,10 +186,10 @@ Used when no data-theme-preset is set or when 'default' is selected. */
   --input: oklch(1 0.01 255 / 16%);
   --ring: oklch(0.71 0.145 252);
   --chart-1: oklch(0.72 0.145 252);
-  --chart-2: oklch(0.75 0.130 175);
+  --chart-2: oklch(0.75 0.13 175);
   --chart-3: oklch(0.74 0.145 292);
-  --chart-4: oklch(0.80 0.145 72);
-  --chart-5: oklch(0.70 0.175 20);
+  --chart-4: oklch(0.8 0.145 72);
+  --chart-5: oklch(0.7 0.175 20);
   --sidebar: oklch(0.162 0.015 258);
   --sidebar-foreground: oklch(0.945 0.008 255);
   --sidebar-primary: oklch(0.71 0.145 252);
@@ -181,7 +203,7 @@ Used when no data-theme-preset is set or when 'default' is selected. */
   --ai-signal: oklch(0.76 0.125 205);
   --ai-glow: oklch(0.71 0.145 252 / 16%);
   --ai-border-highlight: oklch(0.71 0.145 252 / 30%);
-  --ai-surface-gradient: linear-gradient(180deg, oklch(0.20 0.018 258) 0%, oklch(0.175 0.015 258) 100%);
+  --ai-surface-gradient: linear-gradient(180deg, oklch(0.2 0.018 258) 0%, oklch(0.175 0.015 258) 100%);
 }
 
 @layer base {
@@ -528,9 +550,13 @@ html {
       color-mix(in oklch, var(--primary) 42%, transparent),
       transparent 70%
     );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     mask-composite: exclude;
     opacity: 0;
     pointer-events: none;
@@ -546,7 +572,10 @@ html {
   }
 
   .tactile-press {
-    transition: scale var(--motion-instant) var(--ease-standard), background-color var(--motion-state) var(--ease-standard), color var(--motion-state) var(--ease-standard);
+    transition:
+      scale var(--motion-instant) var(--ease-standard),
+      background-color var(--motion-state) var(--ease-standard),
+      color var(--motion-state) var(--ease-standard);
   }
   .tactile-press:active:not(:disabled) {
     scale: var(--motion-scale-press);

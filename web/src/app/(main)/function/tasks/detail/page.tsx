@@ -559,12 +559,15 @@ function TaskDetailInner() {
               <TabsTrigger key={tabItem.value} value={tabItem.value}>
                 {tabItem.label}
                 {tabItem.value === "intercept" && interceptPendingCount > 0 && (
-                  <span
-                    aria-label={t("{count} pending approvals", { count: interceptPendingCount })}
-                    className="ml-1.5 inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-700 px-1 font-semibold text-white text-xs leading-none"
-                  >
-                    {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
-                  </span>
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="ml-1.5 inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-700 px-1 font-semibold text-white text-xs leading-none"
+                    >
+                      {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
+                    </span>
+                    <span className="sr-only"> {t("{count} pending approvals", { count: interceptPendingCount })}</span>
+                  </>
                 )}
               </TabsTrigger>
             ))}

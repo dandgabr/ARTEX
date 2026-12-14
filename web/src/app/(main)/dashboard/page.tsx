@@ -21,14 +21,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useSpotlightGroup } from "@/hooks/use-spotlight-group";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { formatTokens } from "@/lib/format";
 import { setVisibleInterval } from "@/lib/polling";
 import type { Activity } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { useSpotlightGroup } from "@/hooks/use-spotlight-group";
 import { useActiveCompany } from "@/stores/company/company-store";
 
 import { dashboardPageReducer, initialDashboardPageState } from "./_state/dashboard-page.reducer";
@@ -93,7 +93,10 @@ function LiveDot({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("artex-telemetry-pulse inline-block size-1.5 shrink-0 rounded-full bg-ai-signal text-ai-signal", className)}
+      className={cn(
+        "artex-telemetry-pulse inline-block size-1.5 shrink-0 rounded-full bg-ai-signal text-ai-signal",
+        className,
+      )}
     />
   );
 }
@@ -501,13 +504,19 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="flex min-h-5 flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
             {(tasksByStatus.running ?? 0) > 0 && (
-              <span className="text-blue-700 dark:text-blue-400">{t("Exploring {count}", { count: tasksByStatus.running })}</span>
+              <span className="text-blue-700 dark:text-blue-400">
+                {t("Exploring {count}", { count: tasksByStatus.running })}
+              </span>
             )}
             {(tasksByStatus.paused ?? 0) > 0 && (
-              <span className="text-amber-700 dark:text-amber-400">{t("Paused {count}", { count: tasksByStatus.paused })}</span>
+              <span className="text-amber-700 dark:text-amber-400">
+                {t("Paused {count}", { count: tasksByStatus.paused })}
+              </span>
             )}
             {(tasksByStatus.done ?? 0) > 0 && (
-              <span className="text-emerald-700 dark:text-emerald-400">{t("Completed {count}", { count: tasksByStatus.done })}</span>
+              <span className="text-emerald-700 dark:text-emerald-400">
+                {t("Completed {count}", { count: tasksByStatus.done })}
+              </span>
             )}
             {tasks.length === 0 && <span className="text-muted-foreground">{t("No tasks")}</span>}
           </CardContent>
@@ -522,9 +531,13 @@ export default function DashboardPage() {
             <div className="font-semibold text-2xl tabular-nums">{findings.length}</div>
           </CardHeader>
           <CardContent className="flex min-h-5 flex-wrap gap-2.5 text-xs">
-            <span className="text-rose-700 dark:text-rose-400">{t("Critical {count}", { count: findingsBySev.critical })}</span>
+            <span className="text-rose-700 dark:text-rose-400">
+              {t("Critical {count}", { count: findingsBySev.critical })}
+            </span>
             <span className="text-red-700 dark:text-red-400">{t("High {count}", { count: findingsBySev.high })}</span>
-            <span className="text-amber-700 dark:text-amber-400">{t("Medium {count}", { count: findingsBySev.medium })}</span>
+            <span className="text-amber-700 dark:text-amber-400">
+              {t("Medium {count}", { count: findingsBySev.medium })}
+            </span>
             <span className="text-slate-600 dark:text-slate-400">{t("Low {count}", { count: findingsBySev.low })}</span>
           </CardContent>
         </Card>
@@ -995,75 +1008,75 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="border-b">
-              {["Task", "Status", "Engine", "Goal progress", "In flight", "Last activity"].map((h) => (
-                <th
-                  key={h}
-                  className="whitespace-nowrap px-4 py-2 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider first:pl-4"
-                >
-                  {t(h)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sortedTasks.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-xs text-muted-foreground">
-                  {t("No tasks")}
-                </td>
+          <table className="w-full border-collapse text-xs">
+            <thead>
+              <tr className="border-b">
+                {["Task", "Status", "Engine", "Goal progress", "In flight", "Last activity"].map((h) => (
+                  <th
+                    key={h}
+                    className="whitespace-nowrap px-4 py-2 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider first:pl-4"
+                  >
+                    {t(h)}
+                  </th>
+                ))}
               </tr>
-            ) : (
-              sortedTasks.map((t) => {
-                const goalsPct = t.goals_total ? Math.round(((t.goals_met ?? 0) / t.goals_total) * 100) : null;
-                return (
-                  <tr key={t.id} className="border-b last:border-0 transition-colors hover:bg-muted/30">
-                    <td className="max-w-xs px-4 py-3">
-                      <Link href={`/function/tasks/detail?id=${t.id}`} className="group flex flex-col">
-                        <span className="truncate font-medium group-hover:underline">{t.description}</span>
-                        <span className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">{t.id}</span>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge domain="task" value={t.status} dot className="px-1.5 py-0 text-[10px]" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge
-                        domain="engine"
-                        value={t.engine_mode ?? "idle"}
-                        className="px-1.5 py-0 text-[10px]"
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      {goalsPct !== null ? (
-                        <div className="flex items-center gap-2">
-                          <Progress value={goalsPct} className="h-1 w-14" />
-                          <span className="tabular-nums text-muted-foreground">
-                            {t.goals_met ?? 0}/{t.goals_total}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {(t.in_flight ?? 0) > 0 ? (
-                        <span className="font-semibold">{t.in_flight}</span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
-                      {fmtRel(t.last_activity_unix ?? t.created_unix)}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sortedTasks.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-xs text-muted-foreground">
+                    {t("No tasks")}
+                  </td>
+                </tr>
+              ) : (
+                sortedTasks.map((t) => {
+                  const goalsPct = t.goals_total ? Math.round(((t.goals_met ?? 0) / t.goals_total) * 100) : null;
+                  return (
+                    <tr key={t.id} className="border-b last:border-0 transition-colors hover:bg-muted/30">
+                      <td className="max-w-xs px-4 py-3">
+                        <Link href={`/function/tasks/detail?id=${t.id}`} className="group flex flex-col">
+                          <span className="truncate font-medium group-hover:underline">{t.description}</span>
+                          <span className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">{t.id}</span>
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge domain="task" value={t.status} dot className="px-1.5 py-0 text-[10px]" />
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge
+                          domain="engine"
+                          value={t.engine_mode ?? "idle"}
+                          className="px-1.5 py-0 text-[10px]"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        {goalsPct !== null ? (
+                          <div className="flex items-center gap-2">
+                            <Progress value={goalsPct} className="h-1 w-14" />
+                            <span className="tabular-nums text-muted-foreground">
+                              {t.goals_met ?? 0}/{t.goals_total}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums">
+                        {(t.in_flight ?? 0) > 0 ? (
+                          <span className="font-semibold">{t.in_flight}</span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                        {fmtRel(t.last_activity_unix ?? t.created_unix)}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </Card>
 
@@ -1086,7 +1099,10 @@ export default function DashboardPage() {
                   </span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
-                      className={cn("h-full w-full origin-left rounded-full transition-transform duration-[var(--motion-layout)] ease-[var(--ease-enter)]", ASSET_COLORS[type] ?? "bg-slate-400")}
+                      className={cn(
+                        "h-full w-full origin-left rounded-full transition-transform duration-[var(--motion-layout)] ease-[var(--ease-enter)]",
+                        ASSET_COLORS[type] ?? "bg-slate-400",
+                      )}
                       style={{ transform: `scaleX(${Math.max(0, Math.min(1, count / assetMax))})` }}
                     />
                   </div>
@@ -1227,7 +1243,10 @@ export default function DashboardPage() {
                       <div className="truncate font-medium text-xs">{p.tool_name}</div>
                       <div className="truncate text-[11px] text-muted-foreground">{p.agent_name}</div>
                     </div>
-                    <ArrowUpRightIcon className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                    <ArrowUpRightIcon
+                      className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ))}
                 {pendingCount > 3 && (
