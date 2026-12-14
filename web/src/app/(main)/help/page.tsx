@@ -53,7 +53,8 @@ function HelpContent() {
           if (!cancelled) setState({ kind: "ready", content, translated: true });
           return;
         }
-        const fallback = await fetch(docFallbackPath(topic.id));
+        const fallbackUrl = docFallbackPath(topic.id);
+        const fallback = await fetch(fallbackUrl);
         if (fallback.ok) {
           const content = await fallback.text();
           if (!cancelled) setState({ kind: "ready", content, translated: false });
@@ -75,7 +76,7 @@ function HelpContent() {
         <h1 className="flex items-center gap-2 font-semibold text-lg tracking-tight">
           <LifeBuoy className="size-4.5" aria-hidden="true" /> {t("Help")}
         </h1>
-        <p className="text-muted-foreground text-xs">{t("help.subtitle")}</p>
+        <p className="text-muted-foreground text-xs">{t("Documentation of the platform in your language")}</p>
       </div>
 
       <div className="flex flex-1 flex-col gap-4 lg:flex-row">
@@ -107,7 +108,7 @@ function HelpContent() {
               {t(topic.titleKey)}
               {state.kind === "ready" && !state.translated && (
                 <Badge variant="outline" className="text-muted-foreground text-xs">
-                  {t("help.fallbackEnglish")}
+                  {t("This page is not translated yet — showing the English version")}
                 </Badge>
               )}
             </CardTitle>
@@ -122,14 +123,14 @@ function HelpContent() {
                     style={{ width: `${88 - n * 9}%` }}
                   />
                 ))}
-                <span className="sr-only">{t("help.loading")}</span>
+                <span className="sr-only">{t("Loading documentation")}</span>
               </div>
             )}
             {state.kind === "error" && (
               <div className="flex flex-col items-start gap-3 py-6">
-                <p className="text-muted-foreground text-sm">{t("help.loadError")}</p>
+                <p className="text-muted-foreground text-sm">{t("Failed to load this documentation page")}</p>
                 <Button variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>
-                  <RefreshCw aria-hidden="true" className="size-3.5" /> {t("help.retry")}
+                  <RefreshCw aria-hidden="true" className="size-3.5" /> {t("Try again")}
                 </Button>
               </div>
             )}

@@ -14,35 +14,35 @@ export type HelpLocale = "tr" | "en" | "fr" | "pt-BR" | "zh-CN" | "zh-TW" | "vi"
 export interface HelpTopic {
   /** Stable topic id, also the markdown file stem. */
   id: string;
-  /** i18n key for the topic title: help.topics.<id>.title */
+  /** i18n key for the topic title: English topic title */
   titleKey: string;
-  /** i18n key for the one-line summary: help.topics.<id>.summary */
+  /** i18n key for the one-line summary: English topic summary */
   summaryKey: string;
 }
 
 export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "getting-started",
-    titleKey: "help.topics.getting-started.title",
-    summaryKey: "help.topics.getting-started.summary",
+    titleKey: "First steps",
+    summaryKey: "Installation, first access and your first task",
   },
-  { id: "tasks", titleKey: "help.topics.tasks.title", summaryKey: "help.topics.tasks.summary" },
-  { id: "findings", titleKey: "help.topics.findings.title", summaryKey: "help.topics.findings.summary" },
-  { id: "reports", titleKey: "help.topics.reports.title", summaryKey: "help.topics.reports.summary" },
+  { id: "tasks", titleKey: "Tasks", summaryKey: "Task lifecycle, scope and approvals" },
+  { id: "findings", titleKey: "Findings", summaryKey: "Finding anatomy, evidence and retests" },
+  { id: "reports", titleKey: "Reports", summaryKey: "Report generation, quality and export" },
   {
     id: "system-configuration",
-    titleKey: "help.topics.system-configuration.title",
-    summaryKey: "help.topics.system-configuration.summary",
+    titleKey: "System configuration",
+    summaryKey: "LLM profiles, agents, skills and tools",
   },
   {
     id: "troubleshooting",
-    titleKey: "help.topics.troubleshooting.title",
-    summaryKey: "help.topics.troubleshooting.summary",
+    titleKey: "Troubleshooting",
+    summaryKey: "Common errors, diagnostics and support",
   },
   {
     id: "glossary",
-    titleKey: "help.topics.glossary.title",
-    summaryKey: "help.topics.glossary.summary",
+    titleKey: "Glossary",
+    summaryKey: "ARTEX terms and what they mean",
   },
 ];
 
