@@ -1,47 +1,46 @@
-# First steps
+# Welcome and first access
 
-Welcome to ARTEX — an autonomous, LLM-driven penetration-testing console. This page takes you from first login to your first completed task.
+ARTEX is an autonomous, LLM-driven penetration-testing console that runs isolated worker sandboxes under strict scope and egress controls. This tutorial takes you through your first login and shows how the console is organized.
 
-## First access
+![ARTEX Dashboard overview](/docs/images/{{locale}}/dashboard.webp)
 
-1. Open the ARTEX URL in your browser (or `http://localhost:8787` for a local install).
-2. The first visit asks for a **username** and shows the one-time **setup token**. Get it from the server:
+## 1. Retrieve the one-time setup token
+
+On a fresh installation, ARTEX generates a one-time **Setup token** on startup.
+
+1. Open the ARTEX URL in your browser (for a local install, `http://localhost:8787`).
+2. Read the setup token from the server logs:
 
 ```bash
 docker compose logs artex | grep "Setup token"
 ```
 
-3. Complete the setup form and sign in. After setup, other users sign in with the credentials created there.
+3. Enter your **username**, **password**, and the **Setup token** on the setup screen, then sign in.
 
-## The five areas of the interface
+> [!NOTE]
+> The setup token is only required once to create the initial operator account. Subsequent logins use your username and password.
 
-The sidebar groups the console into five areas:
+## 2. Learn the six console areas
 
-- **Overview** — the Dashboard (live system-wide status) and Chat.
-- **Engagements** — Tasks, Findings, Assets, Asset Sync and the Workspace.
-- **Operations** — Traffic, Browser, Tool Execution and LLM Recording.
-- **System** — LLM, Agent, Skill, Tools, MCP, plus Interception Rules, Asset Interception and Approval Records.
-- **Administration** — Notifications, Chat bot, Logs and System Settings.
+The left sidebar groups ARTEX into six operational areas:
 
-## Before your first task
+- **Overview** — [Dashboard](/dashboard) for live system posture and [Chat](/chat) for interactive agent steering.
+- **Engagements** — [Tasks](/function/tasks), [Findings](/function/findings), [Assets](/function/assets), [Asset Sync](/function/sync), and [Workspace](/function/workspace).
+- **Evidence** — [Traffic](/function/traffic), [Browser](/function/browser), [Tool Execution](/function/commands), and [LLM Recording](/function/llm-records).
+- **AI & Tools** — [LLM](/system/llm), [Agent](/system/agents), [Skill](/system/skills), [Tools](/system/tools), and [MCP](/system/mcp).
+- **Guardrails** — [Interception Rules](/system/intercept), [Asset Interception](/system/intercept/assets), and [Approval Records](/system/intercept/approvals).
+- **Administration** — [Notifications](/system/notify), [Chat bot](/system/chat-bridge), [Logs](/system/logs), and [System Settings](/system/settings).
 
-1. **Configure an LLM profile** in *System → LLM*. ARTEX is model-agnostic: point it at Anthropic, an OpenAI-compatible endpoint or a local Ollama. Test the profile; an unhealthy profile is the most common cause of tasks that never start.
-2. **Check worker concurrency** in *System → System Settings*. Set it to at least **2** if you want agents to work in parallel.
-3. **Understand the sandbox.** Tasks run in isolated workers with no free network access; egress is audited and approved per scope. This is by design — see [Tasks](/help?topic=tasks).
+## 3. Understand the safety boundary
 
-## Your first task
+Every task executes inside an isolated worker container with no unrestricted internet access. Outbound requests pass through an audited egress proxy that only permits hosts in the task's approved scope. See [Sandbox and egress control](/help?topic=sandbox-egress) for how isolation and scope gates work.
 
-1. Go to **Engagements → Tasks** and create a task with a **scope** (the domains, hosts and networks you are authorized to test) and, optionally, final verifiable goals.
-2. The planner breaks the goal into intents and dispatches workers. Depending on configuration, some actions ask for your **approval** before executing — approve or reject them in the task detail view or in *System → Approval Records*.
-3. Follow progress live on the task detail page: planner/worker sessions, the exploration graph, and the traffic the agents generate.
-4. When the task completes, the **report** is generated from the confirmed findings — see [Reports](/help?topic=reports).
+> [!WARNING]
+> Only run tasks against systems you are explicitly authorized to test. Keep every task scope limited to approved domains, hosts, and networks.
 
-## Where to next
+## Next steps
 
-- [Tasks](/help?topic=tasks) — lifecycle, scope and approvals in detail.
-- [Findings](/help?topic=findings) — what a finding is and how evidence works.
-- [Reports](/help?topic=reports) — generation, quality and export.
-- [System configuration](/help?topic=system-configuration) — LLM profiles, agents, skills and tools.
-- [Troubleshooting](/help?topic=troubleshooting) — common errors and diagnostics.
+1. Connect a model provider in [Configure your first LLM](/help?topic=quick-setup-llm).
+2. Launch and complete an engagement in [Run your first task](/help?topic=first-engagement).
 
-> **Use responsibly.** Only run tasks against systems you are explicitly authorized to test. The scope you define is what keeps the agents inside their mandate.
+[Open Dashboard](/dashboard "cta")

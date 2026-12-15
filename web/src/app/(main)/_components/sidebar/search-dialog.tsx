@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Search } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/command";
 import { useSidebar } from "@/components/ui/sidebar";
 import { t } from "@/i18n";
+import { HELP_TOPICS } from "@/lib/help-docs";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
@@ -27,6 +28,7 @@ type SearchItem = {
   group: string;
   label: string;
   url: string;
+  keywords?: string;
   icon?: NavMainItem["icon"];
   disabled?: boolean;
   newTab?: boolean;
@@ -65,11 +67,21 @@ const searchItems: SearchItem[] = sidebarItems.flatMap((group) =>
   }),
 );
 
+const helpSearchItems: SearchItem[] = HELP_TOPICS.map((topic) => ({
+  id: `help-${topic.id}`,
+  group: t("Help Center"),
+  label: t(topic.titleKey),
+  url: `/help?topic=${topic.id}`,
+  keywords: `${topic.titleKey} ${t(topic.summaryKey)} ${topic.summaryKey} ${topic.keywords.join(" ")}`,
+  icon: BookOpen,
+}));
+
 function getAvailableItems(items: SearchItem[]) {
   return items.filter((item) => !item.disabled && !item.url.includes("coming-soon"));
 }
 
 const recommendations = getAvailableItems(searchItems);
+const allSearchItems = [...searchItems, ...helpSearchItems];
 
 function groupBy(items: SearchItem[]) {
   const groups = [...new Set(items.map((item) => item.group))];
@@ -86,7 +98,7 @@ export function SearchDialog() {
   const { setOpenMobile } = useSidebar();
   const router = useRouter();
 
-  const groupedSearchItems = React.useMemo(() => groupBy(searchItems), []);
+  const groupedSearchItems = React.useMemo(() => groupBy(allSearchItems), []);
   const groupedRecommendations = React.useMemo(() => groupBy(recommendations), []);
 
   React.useEffect(() => {
@@ -135,7 +147,7 @@ export function SearchDialog() {
             <CommandItem
               disabled={item.disabled}
               key={`${group}-${item.id}`}
-              value={`${item.group} ${item.label}`}
+              value={item.keywords ? `${item.group} ${item.label} ${item.keywords}` : `${item.group} ${item.label}`}
               onSelect={() => handleSelect(item)}
             >
               <span className="flex min-w-0 items-center gap-2">

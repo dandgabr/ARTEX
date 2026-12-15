@@ -260,3 +260,37 @@ func TestServeWebAssetMissing(t *testing.T) {
 		t.Error("missing asset reported as served")
 	}
 }
+
+func TestWebuiHandlerDocsDoNotFallbackToSPA(t *testing.T) {
+	fsys := fstest.MapFS{
+		"index.html":                {Data: []byte("<!doctype html><html><body>spa</body></html>")},
+		"docs/tasks.en.md":          {Data: []byte("# Tasks\n\nEnglish doc.")},
+		"docs/images/en/tasks.webp": {Data: []byte("RIFFxxxxWEBP")},
+	}
+	h := newWebuiHandler(fsys)
+
+	cases := []struct {
+		name     string
+		path     string
+		wantCode int
+		wantBody string
+	}{
+		{"existing english doc", "/docs/tasks.en.md", http.StatusOK, "# Tasks"},
+		{"existing image", "/docs/images/en/tasks.webp", http.StatusOK, "RIFF"},
+		{"missing localized doc returns 404", "/docs/tasks.fr.md", http.StatusNotFound, ""},
+		{"missing localized image returns 404", "/docs/images/fr/tasks.webp", http.StatusNotFound, ""},
+		{"docs root returns 404", "/docs", http.StatusNotFound, ""},
+		{"spa route falls back to index.html", "/function/tasks", http.StatusOK, "<html><body>"},
+	}
+
+	for _, tc := range cases {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tc.path, nil))
+		if rec.Code != tc.wantCode {
+			t.Errorf("%s (%s): status = %d, want %d", tc.name, tc.path, rec.Code, tc.wantCode)
+		}
+		if tc.wantBody != "" && !strings.Contains(rec.Body.String(), tc.wantBody) {
+			t.Errorf("%s (%s): body = %q, want substring %q", tc.name, tc.path, rec.Body.String(), tc.wantBody)
+		}
+	}
+}

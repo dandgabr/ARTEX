@@ -1,53 +1,93 @@
 # Tarefas
 
-Uma tarefa (task) é um engajamento autorizado: um escopo, metas opcionais e os agentes que planejam e executam o teste.
+Uma tarefa representa um engajamento autorizado: um escopo restrito, objetivos verificáveis opcionais e os agentes Planner e Worker que executam o teste dentro de sandboxes isolados.
 
-## Ciclo de vida
+![Tela de gerenciamento de Tarefas](/docs/images/{{locale}}/tasks.webp)
 
-Uma tarefa passa por estes estados:
+[Abrir Tarefas](/function/tasks "cta")
+
+## Gerencie o ciclo de vida da tarefa
 
 | Estado | Significado |
 | --- | --- |
-| Criada | A tarefa existe; o planejador ainda não começou. |
-| Planejando | O planner quebra as metas em intenções e monta o primeiro plano de execução. |
-| Executando | Workers executam intenções em sandboxes isolados. |
-| Pausada / Bloqueada | Aguardando sua aprovação, uma dependência que falhou ou uma decisão do planner. |
-| Concluída | Estado final; o relatório pode ser gerado. |
+| Criada | A tarefa existe; o Planner ainda não iniciou. |
+| Planejando | O Planner decompõe objetivos em intenções e monta o plano de execução. |
+| Em execução | Workers executam intenções em sandboxes isolados. |
+| Pausada / Bloqueada | Aguardando aprovação do operador, dependência com falha ou decisão do Planner. |
+| Concluída | Estado terminal; pronta para geração de relatório. |
 
-Você pode pausar e retomar uma tarefa na página de detalhes a qualquer momento. Pausar interrompe a execução nova, mas preserva sessões, tráfego e achados intactos.
+Use **Pausar** e **Retomar** na página de detalhes da tarefa a qualquer momento. Pausar interrompe novas execuções mantendo sessões, tráfego capturado e achados intactos. Adicionar ou editar um objetivo final verificável notifica o Planner e pode reativar uma tarefa concluída.
 
-## Escopo e metas
+## Gerencie solicitações explícitas de `network_access`
 
-- **Escopo** define o que os agentes podem tocar: domínios, hosts, redes e exclusões explícitas. Somente entradas de escopo aprovadas concedem saída (egress) ao worker — qualquer coisa fora é bloqueada pelo egress guard.
-- **Metas finais verificáveis** são os resultados que você quer ver provados. Adicionar ou editar uma meta notifica o planner e pode reativar uma tarefa concluída.
-- Mantenha o escopo enxuto: um escopo estreito e bem definido produz testes mais bem direcionados e menos intenções bloqueadas.
+Workers não alcançam hosts fora do **Escopo do teste** aprovado. Quando um agente descobre um host relacionado que precisa consultar, ele chama `network_access` para registrar a intenção sem resolver DNS nem abrir conexão:
 
-## Aprovações (humano no circuito)
+```json
+{
+  "host": "api.example.com",
+  "reason": "Inspect OAuth token endpoint referenced by login page"
+}
+```
 
-Ações destrutivas ou de alto impacto podem exigir sua aprovação antes da execução:
+A plataforma retorna um de três resultados:
 
-- Pedidos aparecem na página de detalhes da tarefa e em **Sistema → Registros de aprovação**.
-- Você pode pré-aprovar classes de ação (por exemplo, liberar todos os scans `nuclei`) para reduzir interrupções — configure em *Sistema → Regras de interceptação* / políticas de aprovação por agente.
-- Uma aprovação pendente pausa a intenção afetada, não necessariamente a tarefa inteira.
+- `in_scope` — já coberto pelo escopo aprovado da tarefa (verificações de runtime e regras do runner ainda se aplicam na conexão real).
+- `approval_pending` — cria uma entrada pendente em **Escopo do teste**; o agente aguarda ou segue em trabalho independente em vez de ficar consultando em loop.
+- `denied` — bloqueado por regra de bloqueio de ativo ou negação rígida do runner, mesmo com o target gate da tarefa desabilitado.
 
-## Sandbox e isolamento de rede
+Para aprovar um host pendente:
 
-As tarefas rodam em containers worker por tarefa:
+1. Abra a tarefa e acesse **Visão geral → Escopo do teste**.
+2. Adicione o domínio ou IP exato para promover a linha pendente a aprovada. A concessão vale para toda a tarefa, cobre todas as portas e inclui subdomínios.
+3. O ARTEX atualiza o escopo aprovado antes dos próximos comandos de sandbox e conexões.
 
-- `ARTEX_SANDBOX=required` exige o autoteste de isolamento; um worker que não conseguir provar o isolamento se recusa a rodar.
-- Workers não têm acesso direto à internet. A saída passa por um proxy auditado cuja lista de permissões deriva do escopo da tarefa; toda requisição fica registrada na auditoria de egress.
-- O tráfego das tarefas é capturado para que os achados vinculem evidência a requisições HTTP concretas.
+> [!WARNING]
+> Revogar uma entrada de escopo vale para operações seguintes, não para conexões já abertas. Clique em **Pausar** na tarefa se precisar de interrupção imediata.
 
-## Acompanhando uma tarefa
+## Configure User-Agents personalizados de scanner (`task_user_agents`)
 
-A página de detalhes da tarefa tem abas para:
+Em engajamentos nos quais SOC, equipe de IR ou operadores de WAF precisam correlacionar o tráfego autorizado nos logs, habilite um User-Agent estável do ARTEX por tarefa no `config.json`:
 
-- **Sessões** — sessões de LLM do planner/workers ao vivo.
-- **Grafo de cobertura** — o grafo de exploração dos ativos descobertos.
-- **Achados** — achados confirmados conforme aparecem.
-- **Tráfego** — tudo o que os agentes enviaram.
-- **Relatório** — o relatório gerado (quando disponível).
+```json
+{
+  "task_user_agents": {
+    "123": {
+      "origins": ["https://shop.example.test"],
+      "reference": "FS-17"
+    },
+    "456": {
+      "origins": ["http://status.example.test:8080"]
+    }
+  }
+}
+```
 
-## Concorrência de workers
+- As chaves são IDs inteiros positivos de tarefas já existentes (sem zeros à esquerda). Reinicie o ARTEX após editar o `config.json`; entradas cujo ID de tarefa não exista na inicialização são ignoradas naquele processo.
+- `origins` deve listar entradas exatas no formato `scheme://host[:port]` (sem curingas, caminhos, queries, fragmentos ou credenciais).
+- `reference` é opcional (1–64 caracteres ASCII: letras, dígitos, `.`, `_` ou `-`). A tarefa `123` envia `ARTEX-Assessment/1.0 (engagement=FS-17)`; a tarefa `456` envia `ARTEX-Assessment/1.0`.
+- A Fase 1 cobre requisições da ferramenta HTTP customizada do ARTEX (e mantém o rótulo apenas enquanto redirecionamentos permanecerem na origem inicial). Um cabeçalho `User-Agent` explícito na requisição tem precedência.
 
-A contagem de workers simultâneos fica em **Sistema → Configurações do sistema** e vale para as tarefas iniciadas depois da mudança. Com **1**, o trabalho dos agentes é serializado; com **2 ou mais**, o planner explora em paralelo. Workers consomem tokens de LLM — dimensione conforme os limites de rate do seu provedor.
+> [!IMPORTANT]
+> Trate o User-Agent apenas como metadado de correlação — nunca o use sozinho como lista de permissão de WAF ou prova de autorização. Mantenha números confidenciais de chamados, credenciais e dados pessoais fora de `reference`.
+
+## Correlacione tráfego do engajamento com logs de WAF
+
+Compare offline o registro de execução exportado com os logs do receptor usando Python 3.9+:
+
+```bash
+python3 scripts/assessment_waf_check.py docs/examples/assessment-run.json docs/examples/assessment-waf-events.json
+```
+
+Passe `--check-required-ua` quando um programa exigir um User-Agent exato, ou `--task-manifest /caminho/para/manifest.json` (arquivo formato v3) para vincular eventos públicos `X-Request-ID` corroborados de volta a uma tarefa.
+
+## Ajuste a concorrência de workers
+
+Configure o número de workers simultâneos em **Administração → Configurações do sistema** ([Abrir Configurações do sistema](/system/settings "cta")). A configuração vale para tarefas iniciadas após a mudança: `1` serializa a execução; `2+` executa intenções em paralelo conforme os limites de taxa do seu provedor de LLM.
+
+## Guias relacionados
+
+- [Executar sua primeira tarefa](/help?topic=first-engagement) — passo a passo mínimo do escopo ao relatório.
+- [Registros de aprovação](/help?topic=approval-records) — revise e audite decisões do operador.
+- [Sandbox e controle de saída](/help?topic=sandbox-egress) — como funcionam o isolamento de contêineres e a mediação de proxy.
+
+<!-- en-sha: e8f0f55b -->
