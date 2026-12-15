@@ -31,10 +31,8 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
     { anchor: "tour-task-name", helpEntry: "task.scope", title: undefined },
     { anchor: "tour-task-goal", helpEntry: "task.goals" },
   ],
-  "system.llm": [
-    { anchor: "tour-llm-profile", helpEntry: "llm.profile" },
-    { anchor: "tour-llm-concurrency", helpEntry: "settings.worker-concurrency" },
-  ],
+  "system.llm": [{ anchor: "tour-llm-profile", helpEntry: "llm.profile" }],
+  "system.settings": [{ anchor: "tour-llm-concurrency", helpEntry: "settings.worker-concurrency" }],
 };
 
 export function tourForRoute(route: string): PageTourStep[] {

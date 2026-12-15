@@ -892,7 +892,7 @@ export default function SystemSettingsPage() {
 
         <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2 text-base" data-tour="tour-llm-concurrency">
               <CpuIcon className="size-4" />
               {t("Work concurrency · worker agent count")}
               <HelpPopover field="settings.worker-concurrency" label={t("Work concurrency · worker agent count")} />
