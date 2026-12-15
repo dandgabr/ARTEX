@@ -11,6 +11,7 @@
 // (page-tours.test.mjs) keeps PAGE_TOURS × HELP_REGISTRY honest.
 
 import { driver } from "driver.js";
+import "driver.js/dist/driver.css";
 
 import { helpEntry } from "@/components/help-popover";
 import { t } from "@/i18n";
@@ -35,14 +36,19 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
   "system.settings": [{ anchor: "tour-llm-concurrency", helpEntry: "settings.worker-concurrency" }],
 };
 
+// tourForRoute resolves a route (dotted key, or pathname like /system/settings)
+// to its steps. Candidates: direct key, dotted path, last-two segments, last
+// segment — so nested pages inherit their parent tour.
 export function tourForRoute(route: string): PageTourStep[] {
-  const direct = PAGE_TOURS[route];
-  if (direct) return direct;
-  // Longest-prefix match so nested routes inherit their parent tour.
-  const keys = Object.keys(PAGE_TOURS)
-    .filter((k) => route.startsWith(k + "/") || route.startsWith(k + "?"))
-    .sort((a, b) => b.length - a.length);
-  return keys.length ? PAGE_TOURS[keys[0]] : [];
+  const segs = route.replace(/\/$/, "").replace(/^\//, "").split("/").filter(Boolean);
+  const cands: string[] = [route, segs.join(".")];
+  if (segs.length >= 2) cands.push(segs.slice(-2).join("."));
+  if (segs.length >= 1) cands.push(segs[segs.length - 1]);
+  for (const key of cands) {
+    const direct = PAGE_TOURS[key];
+    if (direct) return direct;
+  }
+  return [];
 }
 
 /** Runs the page tour over the steps whose anchors exist right now. */

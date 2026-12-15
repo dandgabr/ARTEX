@@ -35,7 +35,11 @@ export function PageTour({ routeOverride }: { routeOverride?: string }) {
           size="icon"
           className="size-7 text-muted-foreground hover:text-foreground"
           aria-label={label}
-          onClick={() => startPageTour(route)}
+          onClick={() => {
+            const segs = route.replace(/^\//, "").split("/").filter(Boolean);
+            const key = [route, segs.join("."), segs.slice(-2).join(".")].find((k) => PAGE_TOURS[k]) ?? route;
+            startPageTour(key);
+          }}
         >
           <CircleQuestionMarkIcon aria-hidden="true" className="size-4" />
         </Button>
@@ -47,11 +51,10 @@ export function PageTour({ routeOverride }: { routeOverride?: string }) {
   );
 }
 
-// normalizeRoute maps a pathname to a PAGE_TOURS key: dynamic ids collapse to
-// their parent (e.g. /function/tasks/new → tasks.new when the page declares it;
-// /system/agents/42 → system.agents). PAGE_TOURS keys are route prefixes.
+// normalizeRoute derives the PAGE_TOURS lookup keys from a pathname. Keys are
+// dotted ("system.llm"); lookups try the full dotted path, then the last two
+// segments ("system.settings", "settings"), so nested pages inherit their
+// parent tour.
 function normalizeRoute(pathname: string): string {
   return pathname.replace(/\/$/, "");
 }
-
-export const _countPageTours = () => Object.keys(PAGE_TOURS).length;

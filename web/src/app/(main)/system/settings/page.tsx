@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { HelpPopover } from "@/components/help-popover";
+import { PageTour } from "@/components/page-tour";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -333,7 +334,10 @@ export default function SystemSettingsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{t("System settings")}</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          {t("System settings")}
+          <PageTour routeOverride="system.settings" />
+        </h1>
         <p className="text-muted-foreground text-sm">{t("Global runtime switches")}</p>
       </div>
       {!loaded && settingsQuery.isError && (

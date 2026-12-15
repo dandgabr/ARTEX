@@ -54,7 +54,6 @@ const DEFAULT_MIN = "min-h-[300px]";
 export function MarkdownEditor({ value, onChange, placeholder, className, footer, dirty }: MarkdownEditorProps) {
   const [mode, setMode] = React.useState<EditorMode>("edit");
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Wrap the current selection with markers (toolbar + Ctrl+B/I/K).
   const wrapSelection = (before: string, after: string, placeholderText: string) => {
@@ -268,9 +267,7 @@ export function MarkdownEditor({ value, onChange, placeholder, className, footer
         )}
       </div>
       {footer}
-      {/* Hidden per-mode anchor for tests */}
       <span className="sr-only" data-editor-mode={mode} />
-      <input ref={fileInputRef} type="file" className="hidden" aria-hidden="true" tabIndex={-1} />
     </div>
   );
 }
