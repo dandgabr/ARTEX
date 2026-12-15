@@ -3191,5 +3191,7 @@
   "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "O Chat fala com o assistente da plataforma sem tarefa em execução, ou com o agente principal da tarefa quando um é selecionado. Contexto e aprovações seguem o escopo selecionado.",
   "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "Controla com quais ativos descobertos os agentes podem interagir. Entradas aprovadas ampliam o egress do worker; não aprovadas ficam fora de alcance.",
   "Chat bridge token": "Token da ponte de chat",
-  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "O token vincula esta ponte a uma conversa de um app de chat. Revogue e regenere se o app puder tê-lo vazado."
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "O token vincula esta ponte a uma conversa de um app de chat. Revogue e regenere se o app puder tê-lo vazado.",
+  "Tours and field help": "Tours e ajuda de campo",
+  "Guided page tours, the ? field help and where to find them": "Tours guiados por página, a ajuda de campo ? e onde encontrá-los"
 }

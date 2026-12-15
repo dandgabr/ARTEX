@@ -3191,5 +3191,7 @@
   "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "Sohbet, görev çalışmazken platform asistanıyla, seçiliyken görevin ana ajanıyla konuşur. Bağlam ve onaylar seçilen kapsamı izler.",
   "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "Ajanların hangi keşfedilen varlıklarla etkileşebileceğini kontrol eder. Onaylı girişler worker çıkışını genişletir; onaylanmayanlar erişim dışında kalır.",
   "Chat bridge token": "Sohbet köprüsü token'ı",
-  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "Token bu köprüyü bir sohbet uygulaması görüşmesine bağlar. Uygulama sızdırmış olabileceğinde iptal edip yenileyin."
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "Token bu köprüyü bir sohbet uygulaması görüşmesine bağlar. Uygulama sızdırmış olabileceğinde iptal edip yenileyin.",
+  "Tours and field help": "Turlar ve alan yardımı",
+  "Guided page tours, the ? field help and where to find them": "Rehberli sayfa turları, ? alan yardımı ve bunları nerede bulacağınız"
 }

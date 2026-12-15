@@ -233,6 +233,26 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     actionLabelKey: "Open Asset Sync",
     relatedIds: ["assets", "workspace-reports", "logs-settings"],
   },
+  {
+    id: "commands",
+    categoryId: "engagements",
+    kind: "how-to",
+    titleKey: "Tool execution console",
+    summaryKey: "Run approved tools by hand with the same sandbox guardrails the agents use",
+    keywords: ["commands", "console", "run", "tool", "history"],
+    actionHref: "/function/commands",
+    actionLabelKey: "Open Tool Execution",
+    relatedIds: ["tools-ghidra", "tool-execution-llm-records"],
+  },
+  {
+    id: "tours-shortcuts",
+    categoryId: "engagements",
+    kind: "how-to",
+    titleKey: "Tours and field help",
+    summaryKey: "Guided page tours, the ? field help and where to find them",
+    keywords: ["tours", "help", "field help", "shortcuts", "onboarding"],
+    relatedIds: ["getting-started", "glossary"],
+  },
 
   // 4. Evidence
   {

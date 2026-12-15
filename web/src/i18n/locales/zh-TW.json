@@ -3191,5 +3191,7 @@
   "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "聊天在沒有任務執行時與平台助理對話，或在選擇任務時與該任務的主代理對話。上下文與審批遵循所選範圍。",
   "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "控制代理可以與哪些已發現資產互動。已核准的項目擴大 worker 出網範圍；未核准的不可觸及。",
   "Chat bridge token": "聊天橋接權杖",
-  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "權杖將此橋接繫結到一個聊天應用對話。如懷疑洩漏，撤銷並重新產生。"
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "權杖將此橋接繫結到一個聊天應用對話。如懷疑洩漏，撤銷並重新產生。",
+  "Tours and field help": "導覽與欄位說明",
+  "Guided page tours, the ? field help and where to find them": "頁面引導導覽、? 欄位說明及其位置"
 }

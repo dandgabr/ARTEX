@@ -228,6 +228,7 @@ export default function WorkspacePage() {
           ))}
         </div>
         <div className="flex items-center gap-2">
+          <PageTour routeOverride="workspace" />
           <Button variant="outline" size="sm" onClick={() => dispatch({ type: "mkdirOpenChanged", open: true })}>
             <FolderPlusIcon /> {t("New folder")}
           </Button>

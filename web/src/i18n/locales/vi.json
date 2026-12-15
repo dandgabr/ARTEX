@@ -3191,5 +3191,7 @@
   "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "Chat nói với trợ lý nền tảng khi không có nhiệm vụ chạy, hoặc với agent chính của nhiệm vụ được chọn. Ngữ cảnh và phê duyệt theo phạm vi đã chọn.",
   "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "Kiểm soát agent có thể tương tác với những tài sản đã phát hiện nào. Mục được phê duyệt mở rộng quyền ra mạng của worker; mục chưa duyệt nằm ngoài tầm với.",
   "Chat bridge token": "Token cầu nối chat",
-  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "Token gắn cầu nối này với một phiên trò chuyện của ứng dụng chat. Thu hồi và tạo lại nếu ứng dụng có thể rò rỉ nó."
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "Token gắn cầu nối này với một phiên trò chuyện của ứng dụng chat. Thu hồi và tạo lại nếu ứng dụng có thể rò rỉ nó.",
+  "Tours and field help": "Tham quan và trợ giúp trường",
+  "Guided page tours, the ? field help and where to find them": "Tham quan trang có hướng dẫn, trợ giúp trường ? và nơi tìm chúng"
 }
