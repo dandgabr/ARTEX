@@ -1,53 +1,91 @@
 # Tasks
 
-A task is one authorized engagement: a scope, optional goals, and the agents that plan and execute the test.
+A task represents one authorized engagement: a strict scope, optional verifiable goals, and the planner and worker agents that execute the test inside isolated sandboxes.
 
-## Lifecycle
+![Tasks management view](/docs/images/{{locale}}/tasks.webp)
 
-A task moves through these states:
+[Open Tasks](/function/tasks "cta")
+
+## Manage the task lifecycle
 
 | State | Meaning |
 | --- | --- |
-| Created | The task exists; the planner has not started. |
-| Planning | The planner breaks goals into intents and builds the first execution plan. |
+| Created | Task exists; the planner has not started yet. |
+| Planning | Planner decomposes goals into intents and builds the execution plan. |
 | Running | Workers execute intents in isolated sandboxes. |
-| Paused / Blocked | Waiting on your approval, a failed dependency, or a planner decision. |
-| Done | Terminal state; the report can be generated. |
+| Paused / Blocked | Waiting on operator approval, a failed dependency, or a planner decision. |
+| Done | Terminal state; ready for report generation. |
 
-You can pause and resume a task from the detail page at any time. Pausing stops new execution but keeps sessions, traffic and findings intact.
+Use **Pause** and **Resume** on the task detail page at any time. Pausing halts new execution while preserving sessions, captured traffic, and findings. Adding or editing a final verifiable goal notifies the planner and can revive a completed task.
 
-## Scope and goals
+## Handle explicit `network_access` requests
 
-- **Scope** defines what the agents may touch: domains, hosts, networks and explicit exclusions. Only approved scope entries grant worker egress — anything outside is blocked by the egress guard.
-- **Final verifiable goals** are the outcomes you want proven. Adding or editing a goal notifies the planner and can revive a finished task.
-- Keep the scope tight: a narrow, well-defined scope produces better-targeted testing and fewer blocked intents.
+Workers cannot reach hosts outside the approved **Test scope**. When an agent discovers a related host it needs to contact, it calls `network_access` to record the intent without performing DNS resolution or opening a connection:
 
-## Approvals (human in the loop)
+```json
+{
+  "host": "api.example.com",
+  "reason": "Inspect OAuth token endpoint referenced by login page"
+}
+```
 
-Destructive or high-impact actions can require your approval before execution:
+The platform returns one of three outcomes:
 
-- Requests appear on the task detail page and in **System → Approval Records**.
-- You can pre-approve classes of actions (for example, allow all `nuclei` scans) to reduce interruptions — configure them in *System → Interception Rules* / per-agent approval policies.
-- A pending approval pauses the affected intent, not necessarily the whole task.
+- `in_scope` — already covered by the task's approved scope (runtime checks and runner rules still apply when the connection is made).
+- `approval_pending` — creates an unapproved **Test scope** row; the agent waits or continues independent work instead of polling.
+- `denied` — blocked by an asset block rule or runner hard-deny, even if the task target gate is disabled.
 
-## Sandbox and network isolation
+To approve a pending host:
 
-Tasks run in per-task worker containers:
+1. Open the task and go to **Overview → Test scope**.
+2. Add the exact domain or IP to upgrade the pending row to approved. Approved grants are task-wide, cover all ports, and include subdomains.
+3. ARTEX refreshes approved scope before subsequent sandbox commands and dials.
 
-- `ARTEX_SANDBOX=required` enforces the isolation self-test; a worker that cannot prove isolation refuses to run.
-- Workers have no direct internet access. Egress goes through an audited proxy whose allow-list is derived from the task scope; every request is recorded in the egress audit.
-- Task traffic is captured so findings can bind evidence to concrete HTTP requests.
+> [!WARNING]
+> Revoking a scope entry applies to subsequent operations, not already-open connections. Click **Pause** on the task if you need immediate cutoff.
 
-## Monitoring a task
+## Configure custom scanner User-Agents (`task_user_agents`)
 
-The task detail page has tabs for:
+For engagements where a SOC, IR team, or WAF operator needs to correlate authorized traffic in logs, opt in to a stable ARTEX User-Agent per task in `config.json`:
 
-- **Sessions** — live planner/worker LLM sessions.
-- **Coverage graph** — the exploration graph of discovered assets.
-- **Findings** — confirmed findings as they appear.
-- **Traffic** — everything the agents sent.
-- **Report** — the generated report (when available).
+```json
+{
+  "task_user_agents": {
+    "123": {
+      "origins": ["https://shop.example.test"],
+      "reference": "FS-17"
+    },
+    "456": {
+      "origins": ["http://status.example.test:8080"]
+    }
+  }
+}
+```
 
-## Worker concurrency
+- Keys are existing positive integer task IDs (no leading zeros). Restart ARTEX after editing `config.json`; entries whose task ID does not exist at startup are ignored for that process.
+- `origins` must list exact `scheme://host[:port]` entries (no wildcards, paths, queries, fragments, or credentials).
+- `reference` is optional (1–64 ASCII letters, digits, `.`, `_`, or `-`). Task `123` sends `ARTEX-Assessment/1.0 (engagement=FS-17)`; task `456` sends `ARTEX-Assessment/1.0`.
+- Phase 1 applies to ARTEX HTTP custom-tool requests (and retains the label only while redirects stay on the initial origin). Explicit per-request `User-Agent` headers take precedence.
 
-The concurrent worker count is set in **System → System Settings** and applies to tasks started after the change. A count of **1** serializes agent work; **2+** lets the planner explore in parallel. Workers consume LLM tokens — size it against your provider's rate limits.
+> [!IMPORTANT]
+> Treat the User-Agent as correlation metadata only — never use it alone as a WAF allowlist or proof of authorization. Keep confidential ticket IDs, credentials, and personal data out of `reference`.
+
+## Correlate engagement traffic with WAF logs
+
+Compare your exported run record against defender receiver logs offline using Python 3.9+:
+
+```bash
+python3 scripts/assessment_waf_check.py docs/examples/assessment-run.json docs/examples/assessment-waf-events.json
+```
+
+Pass `--check-required-ua` when a program requires an exact User-Agent, or `--task-manifest /path/to/manifest.json` (format v3 archive) to attribute corroborated public `X-Request-ID` events back to a task.
+
+## Tune worker concurrency
+
+Set concurrent worker count in **Administration → System Settings** ([Open System Settings](/system/settings "cta")). The setting applies to tasks started after the change: `1` serializes execution; `2+` runs intents in parallel against your LLM rate limits.
+
+## Related guides
+
+- [Run your first task](/help?topic=first-engagement) — minimal walkthrough from scope to report.
+- [Approval records](/help?topic=approval-records) — review and audit operator decisions.
+- [Sandbox and egress control](/help?topic=sandbox-egress) — how container isolation and egress proxy mediation work.

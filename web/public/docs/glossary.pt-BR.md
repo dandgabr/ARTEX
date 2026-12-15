@@ -1,33 +1,48 @@
 # Glossário
 
-Terminologia canônica do ARTEX. Se rótulos de interface e documentações divergirem desta tabela, esta tabela prevalece; proponha uma correção em vez de divergir localmente.
+Terminologia canônica do ARTEX. Quando rótulos de interface ou outros documentos divergirem, esta referência prevalece.
 
-Os termos técnicos em inglês (task, scope, worker, sandbox…) são mantidos em inglês — são nomes operacionais usados na interface e nos logs; a tradução aparece entre parênteses na primeira ocorrência nas documentações.
+## Arquitetura central e agentes
 
-| Termo | Significado |
+| Termo | Definição |
 | --- | --- |
-| Tarefa (task) | Um engajamento autorizado: escopo, metas e os agentes que o executam. |
-| Escopo (scope) | O conjunto de domínios, hosts e redes que os agentes podem tocar, mais exclusões explícitas. |
-| Intenção (intent) | Uma unidade de trabalho planejada, produzida pelo planner para os workers. |
-| Planner | O agente que decide o que testar em seguida e ordena as intenções. |
-| Worker | O agente/container isolado que executa uma intenção por vez. |
-| Mainagent | O agente que coordena a execução dos workers dentro de uma tarefa. |
-| Achado (finding) | Um resultado de segurança confirmado e com evidência. |
-| Evidência (evidence) | Prova verbatim (saída de ferramenta ou troca HTTP) vinculada ao tráfego capturado. |
-| Severidade | Crítica, Alta, Média, Baixa ou info — a prioridade de um achado para o operador. |
-| Classe de vulnerabilidade | A categoria técnica de um achado (SQL Injection, Stored XSS, …). |
-| Reteste | Re-executar a prova de um achado para coletar evidência nova. |
-| Relatório (report) | A entrega em markdown gerada a partir dos achados confirmados. |
-| Desatualizado (stale) | Estado de um relatório cuja evidência citada mudou após a geração. |
-| Aprovação (approval) | Autorização do operador exigida antes que uma ação sinalizada execute. |
-| Egress / egress guard | A saída de rede auditada dos workers; lista de permissões derivada do escopo. |
-| Sandbox | O envelope de isolamento em que as tarefas rodam (`ARTEX_SANDBOX=required`). |
-| Sessão (session) | Uma conversa de LLM registrada (planner/worker) dentro de uma tarefa. |
-| Habilidade (skill) | Um documento de instrução que o agente lê (`skills/<nome>/SKILL.md`). |
-| Ferramenta personalizada (custom tool) | Um comando que o sandbox pode executar, declarado aos workers. |
-| MCP | Model Context Protocol; provedores de ferramentas externos conectados por ele. |
-| Perfil (LLM) | Um endpoint de modelo configurado usado pelos agentes (provedor, chave, modelo). |
-| Perfil de ruído (noise profile) | A configuração que limita quão agressivo um agente pode ser. |
-| Grafo de cobertura | O grafo de exploração dos ativos descobertos numa tarefa. |
-| Lacunas de cobertura | O que não foi testado durante uma tarefa, e por quê. |
-| Tráfego (traffic) | A atividade HTTP capturada dos agentes, disponível na aba Tráfego. |
+| **Tarefa (Task)** | Um engajamento autorizado de teste de penetração que reúne escopo, metas verificáveis opcionais, restrições e os agentes que o executam. |
+| **Planner** | O agente que analisa a superfície de ataque descoberta, decide o que testar em seguida e sequencia **intenções** para os workers. |
+| **Worker** | Agente de execução isolado em um contêiner sandbox que realiza uma intenção planejada por vez. |
+| **Mainagent** | O agente coordenador dentro de uma tarefa que media mensagens de chat do operador e supervisiona a execução. |
+| **Intenção (Intent)** | Unidade discreta de trabalho planejado produzida pelo Planner e atribuída a um Worker. |
+| **Dreamer** | Agente de reflexão em segundo plano que revisa trajetórias concluídas e extrai lições reutilizáveis e melhorias metodológicas entre execuções. |
+| **Habilidade (Skill)** | Playbook reutilizável de instruções (`skills/<name>/SKILL.md`) carregado pelos agentes para padronizar a metodologia de teste para tecnologias ou classes de vulnerabilidade específicas. |
+| **MCP** | Model Context Protocol — protocolo aberto usado pelo ARTEX tanto para conectar servidores externos de ferramentas aos agentes quanto para expor recursos do ARTEX a IDEs externos via `artex-mcp-server`. |
+
+## Guardrails, escopo e governança
+
+| Termo | Definição |
+| --- | --- |
+| **Escopo (Scope)** | Conjunto autorizado de domínios, hosts, URLs e redes CIDR que os agentes podem testar em uma tarefa, junto com exclusões explícitas. |
+| **Target Gate** | Ponto de controle de autorização aplicado antes que workers contatem um alvo ou expandam além das fronteiras pré-aprovadas, podendo exigir confirmação do operador. |
+| **Regra de interceptação (Interception Rule)** | Regra de política priorizada (**Permitir**, **Bloquear** ou **Perguntar**) que avalia nome da ferramenta, `tool_input` JSON, expressão regular Go RE2 ou prefixo `argv` do Bash antes da execução. |
+| **Registro de aprovação (Approval Record)** | Item auditável de fila e log de decisão criado sempre que uma Regra de interceptação, o modelo avaliador de fallback ou o Target Gate analisa ou pausa uma ação. |
+| **Proxy de egresso (Egress Proxy)** | Mediador auditado de rede de saída que aplica listas de permissão derivadas do escopo para workers em sandbox e, opcionalmente, encadeia para um proxy global upstream. |
+| **Sandbox** | Envelope de isolamento em contêiner (`ARTEX_SANDBOX=required`) que confina a execução dos workers e impede acesso direto não mediado à rede. |
+| **Perfil de ruído (Noise profile)** | Configuração que controla quão agressiva ou discreta pode ser a varredura automatizada. |
+
+## Evidências, tráfego e relatórios
+
+| Termo | Definição |
+| --- | --- |
+| **Achado (Finding)** | Vulnerabilidade ou fraqueza de segurança confirmada e respaldada por evidências durante uma tarefa, classificada por severidade e classe de vulnerabilidade. |
+| **Evidência (Evidence)** | Prova literal e verificável — como uma troca HTTP de requisição/resposta capturada ou saída gravada de ferramenta — vinculada a um Achado ou fato. |
+| **Proveniência (Provenance)** | Cadeia verificável que liga um Achado, fato ou prova de meta diretamente à execução exata da ferramenta, ao registro de tráfego capturado e ao turno do agente que o originou. |
+| **Reteste (Retest)** | Reexecução da prova de um Achado contra o alvo para coletar evidência atualizada e verificar se a correção foi eficaz. |
+| **HAR** | HTTP Archive (HAR 1.2) — formato JSON padrão exportado em **Operações → Tráfego** contendo requisições, respostas, cabeçalhos e tempos HTTP capturados. |
+| **Tamper Hook** | Gancho exclusivo de operador para mutação HTTP em tempo real (`ARTEX_TAMPER_HOOKS_ENABLED`) que modifica programaticamente requisições ou respostas ao atravessarem o proxy de gravação. |
+| **Relatório (Report)** | Entregável gerado a partir dos achados confirmados e suas evidências vinculadas; marcado como **Desatualizado** sempre que as evidências subjacentes mudarem após a geração. |
+
+## Tópicos relacionados
+
+- Comece seu primeiro engajamento em [Boas-vindas e primeiro acesso](/help?topic=getting-started).
+- Entenda tarefas, escopo e ciclo de vida em [Tarefas](/help?topic=tasks).
+- Veja como funcionam vinculação de evidências e retestes em [Achados](/help?topic=findings).
+
+<!-- en-sha: 33ca22bb -->

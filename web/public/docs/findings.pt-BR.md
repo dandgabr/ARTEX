@@ -1,46 +1,79 @@
 # Achados
 
-Um achado (finding) é o resultado confirmado e com evidência de uma tarefa: uma vulnerabilidade, configuração incorreta ou observação relevante de segurança.
+Um achado é um problema de segurança confirmado e respaldado por evidência registrado durante uma tarefa. Use **Engajamentos → Achados** para revisar evidências, vincular tráfego HTTP capturado, disparar retestes e validar avisos publicados antes de exportar relatórios.
 
-## Anatomia de um achado
+![Lista e detalhes de Achados](/docs/images/{{locale}}/findings.webp)
 
-| Campo | Significado |
+[Abrir Achados](/function/findings "cta")
+
+## Inspecione a anatomia e a gravidade do achado
+
+Cada achado registra:
+
+- **Gravidade** — **Crítico**, **Alto**, **Médio**, **Baixo** ou informativo (editável pelo operador antes da geração do relatório).
+- **Classe da vulnerabilidade e narrativa** — categoria técnica, alvo afetado, impacto e passos de reprodução.
+- **Tráfego relacionado e PoC** — saída literal de comandos e snapshots imutáveis de trocas HTTP capturadas.
+
+Apenas os achados mantidos aparecem no relatório final. Rejeite falsos positivos ou execute um **Reteste** para que o agente reproduza a prova e anexe evidências novas preservando o histórico.
+
+## Vincule múltiplas evidências de tráfego
+
+A seção **Tráfego relacionado** nos detalhes do achado permite seleção múltipla entre páginas, atribuição de papel, notas, reordenação e desvinculação. Você também pode selecionar vários registros na página **Tráfego** e vinculá-los a um achado existente em uma única ação.
+
+Cada troca vinculada recebe um papel:
+
+| Papel | Finalidade |
 | --- | --- |
-| Severidade | Crítica, Alta, Média, Baixa ou info — a prioridade para o operador. |
-| Classe de vulnerabilidade | A categoria técnica (por exemplo, SQL Injection, Stored XSS). |
-| Nome | Um identificador curto e único do problema. |
-| Resumo / narrativa | O que é o problema, onde foi encontrado e por que importa. |
-| Evidência | A prova verbatim, vinculada ao tráfego capturado. |
+| `baseline` | Requisição/resposta normal de controle para comparação. |
+| `proof` | Requisição/resposta que demonstra diretamente a vulnerabilidade. |
+| `verification` | Confirmação adicional ou verificação de impacto. |
+| `supporting` | Contexto auxiliar (padrão). |
 
-## Disciplina de evidência
+Os snapshots vinculados são armazenados de forma imutável por hash SHA-256 fora do diretório de tráfego sujeito a limpeza, garantindo que a rotina de limpeza nunca apague evidências de achados. Evidências herdadas de uma tarefa anterior são somente leitura; edite-as na tarefa de origem.
 
-A evidência é o núcleo do modelo de confiança do ARTEX:
+### Habilite o vínculo automático de tráfego pelo agente
 
-- Citações de evidência são **verbatim** — copiadas exatamente da saída da ferramenta ou das respostas HTTP, nunca parafraseadas ou editadas pelo agente.
-- Cada item de evidência é **vinculado ao tráfego capturado**: você pode abrir a requisição/resposta exata que prova a alegação, na aba Tráfego ou no visualizador de evidência de tráfego.
-- Evidência nunca é reescrita depois. Se a evidência subjacente muda, o relatório que a cita é marcado como **desatualizado**, em vez de ser atualizado silenciosamente.
+A opção de vínculo automático pelo agente (`agent_traffic_binding` em `/api/settings`) vem **desabilitada por padrão** em **Administração → Configurações do sistema**.
 
-## Revendo achados
+- Quando **desligada**, o agente de relatório não pesquisa tráfego bruto nem vincula registros automaticamente; o vínculo manual, a leitura de snapshots salvos e as exportações funcionam normalmente.
+- Quando **ligada**, registrar um achado aciona o agente de relatório para verificar registros reais com `traffic_search` / `traffic_get`, vinculá-los com `bind_finding_traffic` e redigir o relatório contra a versão mais recente de `evidence_version`.
 
-Em **Engajamentos → Achados** você pode:
+```json
+{
+  "traffic_refs": [
+    {"traffic_id": "tx_01a2b3", "role": "baseline", "note": "Normal user request"},
+    {"traffic_id": "tx_01a2b4", "role": "proof", "note": "Cross-tenant access response"}
+  ]
+}
+```
 
-- Filtrar por tarefa, severidade e classe de vulnerabilidade.
-- Abrir um achado para ler a narrativa, a cadeia de evidência e as requisições exatas por trás dele.
-- Marcar achados como confirmados ou rejeitados; achados rejeitados saem do relatório.
-- Disparar um **reteste** — o agente re-executa a prova e anexa evidência nova (o achado mantém o histórico).
+> [!NOTE]
+> Habilitar `agent_traffic_binding` aumenta o consumo de tokens de LLM porque o agente de relatório inspeciona requisições e respostas antes de vincular. A mudança passa a valer na próxima execução do agente. Se vínculos, papéis, notas ou ordem mudarem após o relatório ser escrito, o relatório é marcado como precisando de atualização.
 
-## Modelo de severidade
+## Verifique offline um pacote `md-zip` exportado
 
-| Severidade | Significado típico |
-| --- | --- |
-| Crítica | Comprometimento imediato: exposição total de dados, RCE, bypass de autenticação. |
-| Alta | Impacto significativo com exploração confiável. |
-| Média | Impacto relevante, porém restrito, ou que exige condições específicas. |
-| Baixa | Impacto limitado; oportunidade de hardening. |
-| info | Observação sem impacto direto de segurança. |
+Ao exportar achados como `md-zip`, o ARTEX empacota `evidence/<finding_id>/<binding_id>/` com `manifest.json`, arquivos `.http` e `.bin`. Quem recebe o arquivo pode validar a integridade offline sem uma instância do ARTEX em execução:
 
-A severidade é atribuída pelo agente e **editável por você** — o relatório reflete a sua classificação confirmada.
+```bash
+go build -o artex-evidence-verify ./cmd/artex-evidence-verify
+./artex-evidence-verify -sha256 <digest-do-remetente> findings-20260102-150405.zip
+```
 
-## Achados e o relatório
+## Faça triagem de avisos CVE e GHSA
 
-Somente os achados que você mantém alimentam o relatório. O relatório os agrupa por severidade e inclui a evidência de cada um — veja [Relatórios](/help?topic=reports).
+Quando um achado citar um identificador CVE ou GHSA, confirme a aplicabilidade manualmente antes de fechar o relatório:
+
+1. Pesquise o identificador exato na **busca de vulnerabilidades do NVD** (`nvd.nist.gov/vuln/search`) ou no **GitHub Advisory Database** (`github.com/advisories`).
+2. Compare o produto afetado, a faixa de versões e as versões corrigidas do aviso com a versão observada no alvo.
+3. Registre nas notas de revisão o identificador, a URL do aviso, a data da última atualização e a versão instalada. Se o aviso e a versão observada divergirem, documente a diferença e adie a decisão de aplicabilidade até confirmar.
+
+> [!WARNING]
+> Um identificador CVE ou GHSA por si só nunca prova que a versão instalada é vulnerável. Pesquise em bases públicas usando apenas identificadores públicos — mantenha hostnames privados, logs e credenciais dentro do ARTEX.
+
+## Guias relacionados
+
+- [Tráfego, HAR, comparação de identidades e proxies](/help?topic=traffic-proxy) — inspecione e vincule trocas HTTP capturadas.
+- [Espaço de trabalho e relatórios](/help?topic=workspace-reports) — gere e exporte entregáveis a partir dos achados confirmados.
+- [Glossário](/help?topic=glossary) — definições canônicas dos termos de evidência e proveniência do ARTEX.
+
+<!-- en-sha: 98876a48 -->

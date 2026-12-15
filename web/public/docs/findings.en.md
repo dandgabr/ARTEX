@@ -1,46 +1,77 @@
 # Findings
 
-A finding is a confirmed, evidence-backed result of a task: a vulnerability, misconfiguration or security-relevant observation.
+A finding is a confirmed, evidence-backed security issue recorded during a task. Use **Engagements → Findings** to review evidence, bind captured HTTP traffic, trigger retests, and verify cited advisories before exporting reports.
 
-## Anatomy of a finding
+![Findings list and detail view](/docs/images/{{locale}}/findings.webp)
 
-| Field | Meaning |
+[Open Findings](/function/findings "cta")
+
+## Inspect finding anatomy and severity
+
+Each finding records:
+
+- **Severity** — **Critical**, **High**, **Medium**, **Low**, or **Info** (editable by the operator before report generation).
+- **Vulnerability class and narrative** — technical category, affected target, impact, and reproduction steps.
+- **Related traffic and PoC** — verbatim command output and immutable snapshots of captured HTTP exchanges.
+
+Only findings you keep appear in the final report. Reject false positives or run a **Retest** so the agent re-executes the proof and attaches fresh evidence while preserving history.
+
+## Bind multi-traffic evidence
+
+The **Related traffic** section on a finding detail page supports cross-page multi-select, role assignment, notes, ordering, and unbinding. You can also multi-select records on the **Traffic** page and link them to an existing finding in one action.
+
+Each bound exchange carries a role:
+
+| Role | Purpose |
 | --- | --- |
-| Severity | Critical, High, Medium, Low or info — the operator-facing priority. |
-| Vulnerability class | The technical category (for example SQL Injection, Stored XSS). |
-| Name | A short, unique identifier for the issue. |
-| Summary / narrative | What the issue is, where it was found and why it matters. |
-| Evidence | The verbatim proof, bound to captured traffic. |
+| `baseline` | Normal control request/response for comparison. |
+| `proof` | Request/response that directly demonstrates the vulnerability. |
+| `verification` | Additional confirmation or impact check. |
+| `supporting` | Auxiliary context (default). |
 
-## Evidence discipline
+Bound snapshots are stored immutably by SHA-256 hash outside the cleanable traffic store, so routine traffic cleanup never deletes finding evidence. Inherited evidence from a parent task is read-only; edit it in the source task.
 
-Evidence is the core of ARTEX's trust model:
+### Enable Agent Auto Traffic Binding
 
-- Evidence quotes are **verbatim** — copied exactly from tool output or HTTP responses, never paraphrased or edited by the agent.
-- Every evidence item is **bound to captured traffic**: you can open the exact request/response that proves the claim in the Traffic tab or the traffic evidence viewer.
-- Evidence is never rewritten after the fact. If the underlying evidence changes, the report that cites it is marked **stale** rather than silently updated.
+**Agent Auto Traffic Binding** (`agent_traffic_binding` in `/api/settings`) is **off by default** in **Administration → System Settings**.
 
-## Reviewing findings
+- When **off**, the report agent does not search raw traffic or auto-bind records; manual binding, reading saved snapshots, and exports work normally.
+- When **on**, recording a finding triggers the report agent to verify real records via `traffic_search` / `traffic_get`, bind them with `bind_finding_traffic`, and write the report against the latest `evidence_version`.
 
-In **Engagements → Findings** you can:
+```json
+{
+  "traffic_refs": [
+    {"traffic_id": "tx_01a2b3", "role": "baseline", "note": "Normal user request"},
+    {"traffic_id": "tx_01a2b4", "role": "proof", "note": "Cross-tenant access response"}
+  ]
+}
+```
 
-- Filter by task, severity and vulnerability class.
-- Open a finding to read its narrative, evidence chain and the exact requests behind it.
-- Mark findings as confirmed or rejected; rejected findings drop out of the report.
-- Trigger a **retest** — the agent re-executes the proof and attaches fresh evidence (the finding keeps its history).
+> [!NOTE]
+> Enabling `agent_traffic_binding` increases LLM token consumption because the report agent inspects requests and responses before binding. Changes take effect on the next agent run. If bindings, roles, notes, or order change after a report is written, the report is flagged as needing an update.
 
-## Severity model
+## Verify exported `md-zip` evidence offline
 
-| Severity | Typical meaning |
-| --- | --- |
-| Critical | Immediate compromise: full data exposure, RCE, authentication bypass. |
-| High | Significant impact with reliable exploitation. |
-| Medium | Meaningful but constrained impact, or requires specific conditions. |
-| Low | Limited impact; hardening opportunity. |
-| info | Observation without direct security impact. |
+When you export findings as `md-zip`, ARTEX bundles `evidence/<finding_id>/<binding_id>/` with `manifest.json`, `.http`, and `.bin` files. A recipient can verify archive integrity offline without a running ARTEX instance:
 
-Severity is assigned by the agent and **editable by you** — the report reflects your confirmed classification.
+```bash
+go build -o artex-evidence-verify ./cmd/artex-evidence-verify
+./artex-evidence-verify -sha256 <sender-digest> findings-20260102-150405.zip
+```
 
-## Findings and the report
+## Triage CVE and GHSA advisories
 
-Only findings you keep feed the report. The report groups them by severity and includes each finding's evidence — see [Reports](/help?topic=reports).
+When a finding cites a CVE or GHSA identifier, verify applicability manually before finalizing the report:
+
+1. Look up the exact identifier in the **NVD vulnerability search** (`nvd.nist.gov/vuln/search`) or the **GitHub Advisory Database** (`github.com/advisories`).
+2. Compare the advisory's affected product, version range, and fixed versions against the version observed on the target.
+3. Record the identifier, advisory URL, last-updated date, and installed version in your review notes. If the advisory and observed version disagree, document the discrepancy and defer the applicability decision until confirmed.
+
+> [!WARNING]
+> A CVE or GHSA identifier alone never proves an installed version is vulnerable. Search public databases using only public identifiers — keep private hostnames, logs, and credentials inside ARTEX.
+
+## Related guides
+
+- [Traffic, HAR, identity diff and proxies](/help?topic=traffic-proxy) — inspect and link captured HTTP exchanges.
+- [Workspace and reports](/help?topic=workspace-reports) — generate and export deliverables from confirmed findings.
+- [Glossary](/help?topic=glossary) — canonical definitions of ARTEX evidence and provenance terms.
