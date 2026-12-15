@@ -263,8 +263,8 @@ func TestServeWebAssetMissing(t *testing.T) {
 
 func TestWebuiHandlerDocsDoNotFallbackToSPA(t *testing.T) {
 	fsys := fstest.MapFS{
-		"index.html":               {Data: []byte("<!doctype html><html><body>spa</body></html>")},
-		"docs/tasks.en.md":         {Data: []byte("# Tasks\n\nEnglish doc.")},
+		"index.html":                {Data: []byte("<!doctype html><html><body>spa</body></html>")},
+		"docs/tasks.en.md":          {Data: []byte("# Tasks\n\nEnglish doc.")},
 		"docs/images/en/tasks.webp": {Data: []byte("RIFFxxxxWEBP")},
 	}
 	h := newWebuiHandler(fsys)
