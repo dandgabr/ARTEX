@@ -126,7 +126,7 @@ export function MainContent({ children }: { children: ReactNode }) {
       {fullBleed ? (
         children
       ) : (
-        <div className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
+        <div className="relative min-h-0 min-w-0 flex-1 overflow-x-clip p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
           {needsFloatingTrigger && (
             <SidebarTrigger className="fixed top-3 left-3 z-40 size-9 border bg-background/90 shadow-sm backdrop-blur-sm hover:bg-accent hover:text-accent-foreground" />
           )}
