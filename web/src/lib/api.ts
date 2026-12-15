@@ -1229,9 +1229,13 @@ export const api = {
     post<{ ok: boolean; bot: ChatBridgeIdentity; latency_ms: number }>(
       `/chat-bridges/${encodeURIComponent(kind)}/test`,
     ),
-  report: async (task?: string) => {
+  report: async (task?: string, locale?: string) => {
     if (MOCK) return mockReport(task);
-    const r = await apiFetch(`/report${tq(task)}`);
+    const params = new URLSearchParams();
+    if (task) params.set("task", task);
+    if (locale) params.set("locale", locale);
+    const qs = params.toString();
+    const r = await apiFetch(`/report${qs ? `?${qs}` : ""}`);
     if (!r.ok) throw new Error(t("Report failed: {error}", { error: r.status }));
     return r.text();
   },

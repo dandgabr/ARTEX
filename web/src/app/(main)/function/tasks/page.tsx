@@ -46,6 +46,7 @@ import {
 import { toast } from "sonner";
 
 import { AssetInterceptRulesEditor } from "@/components/asset-intercept-rules-editor";
+import { HelpPopover } from "@/components/help-popover";
 import { StatusBadge } from "@/components/status-badge";
 import { TablePagination } from "@/components/table-pagination";
 import { TaskLLMProfileChain } from "@/components/task-llm-profile-chain";
@@ -3376,7 +3377,10 @@ function CreateTaskSheet({
               </FieldDescription>
             </Field>
             <div className="grid gap-2">
-              <Label htmlFor="description">{t("Description")}</Label>
+              <span className="inline-flex items-center gap-1">
+                <Label htmlFor="description">{t("Description")}</Label>
+                <HelpPopover field="task.scope" label={t("Description")} />
+              </span>
               <Textarea
                 id="description"
                 className="min-h-32"
@@ -3418,7 +3422,10 @@ function CreateTaskSheet({
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="goal">{t("Goal")}</Label>
+              <span className="inline-flex items-center gap-1">
+                <Label htmlFor="goal">{t("Goal")}</Label>
+                <HelpPopover field="task.goals" label={t("Goal")} />
+              </span>
               <Textarea
                 id="goal"
                 className="min-h-32"
