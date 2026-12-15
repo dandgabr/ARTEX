@@ -944,32 +944,31 @@ export default function FindingsPage() {
             </InputGroupAddon>
           </InputGroup>
 
-          <div data-tour="tour-findings-severity" className="contents">
-            <ToggleGroup
-              type="single"
-              value={severity}
-              onValueChange={(value) =>
-                value && dispatch({ type: "filterChanged", patch: { severity: value as "all" | Severity } })
-              }
-              variant="outline"
-              size="sm"
-              spacing={0}
-            >
-              {(
-                [
-                  ["all", t("All")],
-                  ["critical", t("Critical")],
-                  ["high", t("High")],
-                  ["medium", t("Medium")],
-                  ["low", t("Low")],
-                ] as const
-              ).map(([val, label]) => (
-                <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} severity", { label })}>
-                  {label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+          <ToggleGroup
+            data-tour="tour-findings-severity"
+            type="single"
+            value={severity}
+            onValueChange={(value) =>
+              value && dispatch({ type: "filterChanged", patch: { severity: value as "all" | Severity } })
+            }
+            variant="outline"
+            size="sm"
+            spacing={0}
+          >
+            {(
+              [
+                ["all", t("All")],
+                ["critical", t("Critical")],
+                ["high", t("High")],
+                ["medium", t("Medium")],
+                ["low", t("Low")],
+              ] as const
+            ).map(([val, label]) => (
+              <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} severity", { label })}>
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
 
           <Select
             value={status}

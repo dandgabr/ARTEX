@@ -616,3 +616,14 @@ html {
     animation: none !important;
   }
 }
+/* driver.css defaults (all:unset + Helvetica, white arrow) don't follow the
+   theme; align arrow and typography with the popover preset. */
+.artex-page-tour.driver-popover .driver-popover-arrow {
+  background: var(--popover);
+}
+.artex-page-tour.driver-popover .driver-popover-title,
+.artex-page-tour.driver-popover .driver-popover-description,
+.artex-page-tour.driver-popover .driver-popover-progress-text,
+.artex-page-tour.driver-popover .driver-popover-close-btn {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}

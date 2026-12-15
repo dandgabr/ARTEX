@@ -462,7 +462,7 @@ function TaskDetailInner() {
         ref={publishHeaderHeight}
         className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-tour="tour-tasksd-actions">
           <SidebarTrigger className="-ml-1" />
           <Button asChild variant="ghost" size="icon" className="size-8">
             <Link href="/function/tasks" aria-label={t("Back to tasks")}>
@@ -555,9 +555,7 @@ function TaskDetailInner() {
         <ScopeApprovalBanner key={id} taskId={id} />
         {/* Tabs */}
         <div className="no-scrollbar flex min-w-0 items-center overflow-x-auto">
-          <span data-tour="tour-tasksd-actions" className="inline-flex">
-            <PageTour routeOverride="tasks.detail" />
-          </span>
+          <PageTour routeOverride="tasks.detail" />
           <TabsList variant="default" className="min-w-max" data-tour="tour-tasksd-overview">
             {TABS.map((tabItem) => (
               <TabsTrigger

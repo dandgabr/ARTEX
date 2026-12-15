@@ -65,6 +65,16 @@ test("every PAGE_TOURS anchor exists in the source tree (data-tour)", () => {
     "src/app/(main)/function/sync/page.tsx",
     "src/app/(main)/system/llm/page.tsx",
     "src/app/(main)/system/settings/page.tsx",
+    "src/app/(main)/system/agents/page.tsx",
+    "src/app/(main)/system/skills/page.tsx",
+    "src/app/(main)/system/tools/page.tsx",
+    "src/app/(main)/system/mcp/page.tsx",
+    "src/app/(main)/system/intercept/page.tsx",
+    "src/app/(main)/system/notify/page.tsx",
+    "src/app/(main)/function/workspace/page.tsx",
+    "src/app/(main)/function/traffic/page.tsx",
+    "src/components/approval-records.tsx",
+    "src/components/agent-editor.tsx",
   ];
   const corpus = anchorFiles.map((f) => readFileSync(`${web}${f}`, "utf8")).join("\n");
   for (const [route, steps] of Object.entries(PAGE_TOURS)) {

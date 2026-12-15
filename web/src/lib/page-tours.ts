@@ -58,6 +58,21 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
     { anchor: "tour-sync-scope", helpEntry: "sync.scope" },
     { anchor: "tour-sync-run", helpEntry: "sync.run" },
   ],
+  agents: [
+    { anchor: "tour-agents-list", helpEntry: "agents.lifecycle" },
+    { anchor: "tour-agents-skills", helpEntry: "agents.skills" },
+  ],
+  skills: [
+    { anchor: "tour-skills-install", helpEntry: "skills.install" },
+    { anchor: "tour-skills-gaps", helpEntry: "agents.skills" },
+  ],
+  "system.tools": [{ anchor: "tour-tools-scope", helpEntry: "tools.grants" }],
+  mcp: [{ anchor: "tour-mcp-servers", helpEntry: "mcp.servers" }],
+  "intercept.rules": [{ anchor: "tour-intercept-match", helpEntry: "intercept.rules.match" }],
+  "intercept.approvals": [{ anchor: "tour-approvals-queue", helpEntry: "approvals.queue" }],
+  notify: [{ anchor: "tour-notify-routing", helpEntry: "notify.routing" }],
+  workspace: [{ anchor: "tour-workspace-artifacts", helpEntry: "workspace.artifacts" }],
+  traffic: [{ anchor: "tour-traffic-capture", helpEntry: "traffic.capture" }],
 };
 
 // tourForRoute resolves a route (dotted key, or pathname like /system/settings)
@@ -106,6 +121,7 @@ export function startPageTour(route: string, onDone?: () => void): void {
   const driverObj = driver({
     steps,
     showProgress: true,
+    animate: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     nextBtnText: t("Next"),
     prevBtnText: t("Back"),
     doneBtnText: t("Finish"),

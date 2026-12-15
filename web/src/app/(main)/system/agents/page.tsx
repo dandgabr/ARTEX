@@ -6,6 +6,7 @@ import { Bot, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
 import { AgentEditor } from "@/components/agent-editor";
+import { PageTour } from "@/components/page-tour";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -219,7 +220,10 @@ export default function AgentsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Agent")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Agent")}
+            <PageTour routeOverride="agents" />
+          </h1>
           <p className="text-muted-foreground text-sm">
             {t("Prompts/configs for built-in agents, plus creating and managing custom conversational agents")}
           </p>
@@ -234,7 +238,7 @@ export default function AgentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("Agent list")}</CardTitle>
+          <CardTitle data-tour="tour-agents-list">{t("Agent list")}</CardTitle>
           <CardDescription>{t("{count} total", { count: agents.length })}</CardDescription>
         </CardHeader>
         <CardContent>

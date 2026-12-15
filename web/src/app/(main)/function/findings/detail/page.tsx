@@ -211,7 +211,7 @@ function FindingDetailInner() {
                   )}
                 </CardContent>
               </Card>
-              <div data-tour="tour-fd-retest" className="contents">
+              <div data-tour="tour-fd-retest" className="min-w-0">
                 <FindingRetestPanel key={id} findingId={id} readOnly={finding.inherited} onCompleted={load} />
               </div>
               <Card>

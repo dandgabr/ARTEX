@@ -5,6 +5,7 @@ import * as React from "react";
 import { PlayIcon, PlusIcon, RotateCcwIcon, SaveIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -400,7 +401,10 @@ export default function ToolsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Tools")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Tools")}
+            <PageTour routeOverride="system.tools" />
+          </h1>
           <p className="text-muted-foreground text-sm">
             {t("Descriptions/bindings for system tools, plus custom tools (command/script/http)")}
           </p>
@@ -418,7 +422,9 @@ export default function ToolsPage() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="system">{t("System tools")}</TabsTrigger>
+          <TabsTrigger value="system" data-tour="tour-tools-scope">
+            {t("System tools")}
+          </TabsTrigger>
           <TabsTrigger value="custom">{t("Custom tools")}</TabsTrigger>
         </TabsList>
 

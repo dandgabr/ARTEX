@@ -123,6 +123,58 @@ export const HELP_REGISTRY: Record<string, HelpEntry> = {
     body: "Sync is manual and explicit: run it when the external inventory changed. Check the last-synced state and the imported count after each run.",
     topic: "sync",
   },
+
+  // ── Wave 2 screens ─────────────────────────────────────────────────────────
+  "agents.lifecycle": {
+    title: "Agents and runtime",
+    body: "An agent definition is the configured role; the runtime instance is what executes a task. Tool grants, prompts and budgets apply to subsequently started tasks.",
+    topic: "agents-dreamer",
+  },
+  "agents.skills": {
+    title: "Skill visibility",
+    body: "Check which Skills this agent may load. Unchecked skills are invisible to the agent: invoking one is rejected with a not-linked hint, never executed.",
+    topic: "agents-dreamer",
+  },
+  "skills.install": {
+    title: "Installing skills",
+    body: "Create a skill from scratch or upload a zip with SKILL.md plus helpers. The name must match the directory; agents load skills at task start from the library.",
+    topic: "skills",
+  },
+  "tools.grants": {
+    title: "Tool execution scope",
+    body: "System tools are built-in; custom tools are declared commands the sandbox may run. Both are bound per agent: an agent without the grant cannot call the tool.",
+    topic: "tools-ghidra",
+  },
+  "mcp.servers": {
+    title: "MCP servers",
+    body: "External tool providers over the Model Context Protocol. Each server declares its transport and credentials; its tools stay locked until a skill or visibility grants access.",
+    topic: "mcp",
+  },
+  "intercept.rules.match": {
+    title: "Rule matching",
+    body: "A rule declares a matcher (argv prefix, tool, target) and an action (deny, ask, allow). Order matters: the first matching rule decides. Keep the list narrow \u2014 every deny is a blocked intent.",
+    topic: "interception-rules",
+  },
+  "approvals.queue": {
+    title: "Approval queue",
+    body: "Pending approvals pause the affected intent. Decide with a reason: the decision and its justification are audited. Approve only what you have verified in the traffic view.",
+    topic: "approval-records",
+  },
+  "notify.routing": {
+    title: "Event routing",
+    body: "Rules map task events to channels: task finished, approval requested, finding confirmed at a minimum severity. Unrouted events go nowhere \u2014 review the mapping after adding a channel.",
+    topic: "notifications-chat-bridge",
+  },
+  "workspace.artifacts": {
+    title: "Workspace artifacts",
+    body: "The task working directory: files the agents wrote, uploads and exports. Sizes update per task; exports are plain markdown deliverables you can take to the client.",
+    topic: "workspace-reports",
+  },
+  "traffic.capture": {
+    title: "Captured exchanges",
+    body: "Every HTTP exchange the agents generated, bound to task and finding. Filter by host/path/status, open an exchange to read the full request/response, and export it into a finding as evidence.",
+    topic: "traffic-proxy",
+  },
 };
 
 // ── Shared concepts ─────────────────────────────────────────────────────────
