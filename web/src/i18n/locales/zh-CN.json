@@ -3180,5 +3180,16 @@
   "A discovered entity of the engagement: company, root domain, subdomain, IP, service, endpoint or web app. Assets are the nodes the agents explore and test.": "任务中发现的一个实体：公司、根域、子域、IP、服务、端点或 Web 应用。资产是代理探索和测试的节点。",
   "Retention": "保留",
   "How long recordings, archives and logs are kept before cleanup. Storage options and retention windows live in System Settings; exports let you keep evidence beyond retention.": "录制、存档和日志在清理前保留多久。存储选项和保留窗口在系统设置中；导出让你在保留期之外保留证据。",
-  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "绑定到捕获流量的逐字证明（工具输出或 HTTP 交互）。绝不改写或编辑——叙述解释它；证据证明它。"
+  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "绑定到捕获流量的逐字证明（工具输出或 HTTP 交互）。绝不改写或编辑——叙述解释它；证据证明它。",
+  "Every LLM call the platform made: prompt/response, latency and token spend per profile. Use it to debug agent behavior and to tune which profile serves which agent.": "平台进行的每次 LLM 调用：按配置记录的提示/响应、延迟和 token 消耗。用于调试代理行为并调整哪个配置服务哪个代理。",
+  "Log levels and filtering": "日志级别与过滤",
+  "System logs stream live; filter by level (info/warn/error) and search by text. Retention is short — export the window you need before it rotates.": "系统日志实时流式显示；按级别（info/warn/error）过滤并按文本搜索。保留期短——在轮转前导出需要的窗口。",
+  "Tool execution console": "执行控制台",
+  "Run approved tools by hand with the same sandbox guardrails agents use. The history below records every execution with its arguments and result.": "手动运行已批准的工具，使用与代理相同的沙箱防护。下方的历史记录每次执行的参数和结果。",
+  "A real browser session the agents can drive, for targets that need JavaScript. Take over to inspect manually; hand back so the agents continue from your state.": "代理可以驱动的真实浏览器会话，用于需要 JavaScript 的目标。接管以手动检查；交还以让代理从你的状态继续。",
+  "Chat modes": "聊天模式",
+  "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "聊天在没有任务运行时与平台助手对话，或在选择任务时与该任务的主代理对话。上下文和审批遵循所选范围。",
+  "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "控制代理可以与哪些已发现资产交互。已批准的条目扩大 worker 出网范围；未批准的不可触达。",
+  "Chat bridge token": "聊天桥接令牌",
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "令牌将此桥接绑定到一个聊天应用会话。如怀疑泄露，撤销并重新生成。"
 }

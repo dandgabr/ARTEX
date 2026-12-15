@@ -73,6 +73,13 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
   notify: [{ anchor: "tour-notify-routing", helpEntry: "notify.routing" }],
   workspace: [{ anchor: "tour-workspace-artifacts", helpEntry: "workspace.artifacts" }],
   traffic: [{ anchor: "tour-traffic-capture", helpEntry: "traffic.capture" }],
+  "llm-records": [{ anchor: "tour-llmrec-view", helpEntry: "llm_records.view" }],
+  logs: [{ anchor: "tour-logs-levels", helpEntry: "logs.levels" }],
+  commands: [{ anchor: "tour-cmd-console", helpEntry: "commands.console" }],
+  browser: [{ anchor: "tour-browser-session", helpEntry: "browser.session" }],
+  chat: [{ anchor: "tour-chat-mode", helpEntry: "chat.mode" }],
+  "intercept.assets": [{ anchor: "tour-intassets-scope", helpEntry: "intercept_assets.scope" }],
+  "chat-bridge": [{ anchor: "tour-bridge-token", helpEntry: "chat_bridge.token" }],
 };
 
 // tourForRoute resolves a route (dotted key, or pathname like /system/settings)

@@ -41,7 +41,7 @@ test("every PAGE_TOURS step references a known HELP_REGISTRY entry or inline cop
   // transpiling JSX in this harness.
   const src = readFileSync(`${web}src/components/help-popover.tsx`, "utf8");
   const block = src.slice(src.indexOf("export const HELP_REGISTRY"), src.indexOf("export function helpEntry"));
-  const registry = Object.fromEntries([...block.matchAll(/"([a-z.-]+)":\s*\{/g)].map((m) => [m[1], {}]));
+  const registry = Object.fromEntries([...block.matchAll(/"([a-z_.\-]+)":\s*\{/g)].map((m) => [m[1], {}]));
   for (const [route, steps] of Object.entries(PAGE_TOURS)) {
     assert.ok(steps.length > 0, `${route}: empty tour`);
     for (const step of steps) {
@@ -75,6 +75,13 @@ test("every PAGE_TOURS anchor exists in the source tree (data-tour)", () => {
     "src/app/(main)/function/traffic/page.tsx",
     "src/components/approval-records.tsx",
     "src/components/agent-editor.tsx",
+    "src/app/(main)/function/llm-records/page.tsx",
+    "src/app/(main)/system/logs/page.tsx",
+    "src/app/(main)/function/commands/page.tsx",
+    "src/app/(main)/function/browser/page.tsx",
+    "src/app/(main)/chat/page.tsx",
+    "src/app/(main)/system/intercept/assets/page.tsx",
+    "src/app/(main)/system/chat-bridge/page.tsx",
   ];
   const corpus = anchorFiles.map((f) => readFileSync(`${web}${f}`, "utf8")).join("\n");
   for (const [route, steps] of Object.entries(PAGE_TOURS)) {

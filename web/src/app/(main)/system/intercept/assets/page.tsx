@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BanIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -175,7 +176,10 @@ export default function AssetInterceptPage() {
       <div className="flex items-center gap-2.5">
         <BanIcon className="h-5 w-5 shrink-0" />
         <div>
-          <h1 className="text-lg font-semibold leading-tight">{t("Asset interception")}</h1>
+          <h1 className="flex items-center gap-2 text-lg font-semibold leading-tight">
+            {t("Asset interception")}
+            <PageTour routeOverride="intercept.assets" />
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {t(
               "Global asset blocklist: matching domains / IPs / URLs / networks are intercepted; no operations run against them",
@@ -217,7 +221,9 @@ export default function AssetInterceptPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[130px]">{t("Type")}</TableHead>
+                  <TableHead className="w-[130px]" data-tour="tour-intassets-scope">
+                    {t("Type")}
+                  </TableHead>
                   <TableHead>{t("Match content")}</TableHead>
                   <TableHead>{t("Note")}</TableHead>
                   <TableHead className="w-[64px] text-center">{t("Enabled")}</TableHead>

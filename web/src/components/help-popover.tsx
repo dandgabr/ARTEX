@@ -175,6 +175,43 @@ export const HELP_REGISTRY: Record<string, HelpEntry> = {
     body: "Every HTTP exchange the agents generated, bound to task and finding. Filter by host/path/status, open an exchange to read the full request/response, and export it into a finding as evidence.",
     topic: "traffic-proxy",
   },
+
+  // ── Wave 3 screens ─────────────────────────────────────────────────────────
+  "llm_records.view": {
+    title: "LLM recording",
+    body: "Every LLM call the platform made: prompt/response, latency and token spend per profile. Use it to debug agent behavior and to tune which profile serves which agent.",
+    topic: "tool-execution-llm-records",
+  },
+  "logs.levels": {
+    title: "Log levels and filtering",
+    body: "System logs stream live; filter by level (info/warn/error) and search by text. Retention is short \u2014 export the window you need before it rotates.",
+    topic: "logs-settings",
+  },
+  "commands.console": {
+    title: "Tool execution console",
+    body: "Run approved tools by hand with the same sandbox guardrails agents use. The history below records every execution with its arguments and result.",
+    topic: "tool-execution-llm-records",
+  },
+  "browser.session": {
+    title: "Shared browser",
+    body: "A real browser session the agents can drive, for targets that need JavaScript. Take over to inspect manually; hand back so the agents continue from your state.",
+    topic: "browser",
+  },
+  "chat.mode": {
+    title: "Chat modes",
+    body: "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.",
+    topic: "chat",
+  },
+  "intercept_assets.scope": {
+    title: "Asset interception",
+    body: "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.",
+    topic: "asset-interception",
+  },
+  "chat_bridge.token": {
+    title: "Chat bridge token",
+    body: "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.",
+    topic: "notifications-chat-bridge",
+  },
 };
 
 // ── Shared concepts ─────────────────────────────────────────────────────────

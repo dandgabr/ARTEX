@@ -24,6 +24,7 @@ import { toast } from "sonner";
 
 import { ApprovalExecutionFocus, useApprovalFocus, useApprovalHistory } from "@/components/approval-execution-focus";
 import { MentionTextarea } from "@/components/mention-textarea";
+import { PageTour } from "@/components/page-tour";
 import { ScrollToBottomButton, useStickyBottomScroll } from "@/components/scroll-to-bottom-button";
 import { SideQuestionButton, SideQuestionWorkspace } from "@/components/side-question-workspace";
 import { TodoPopover } from "@/components/todo-popover";
@@ -464,7 +465,12 @@ function DraftChat({
         onSend={send}
         disabled={sending || uploading || !agentKey}
         placeholder={t("Type a message, @ to reference records, Enter to send")}
-        leftSlot={agentPicker}
+        leftSlot={
+          <div data-tour="tour-chat-mode" className="flex min-w-0 items-center gap-1">
+            {agentPicker}
+            <PageTour routeOverride="chat" variant="sheet" />
+          </div>
+        }
         onPickFiles={pickFiles}
         uploading={uploading}
       />

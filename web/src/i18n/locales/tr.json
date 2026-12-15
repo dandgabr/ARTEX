@@ -347,7 +347,7 @@
   "Asset coverage feature": "Varlık kapsama özelliği",
   "Asset distribution": "Varlık dağılımı",
   "Asset ID": "Varlık kimliği",
-  "Asset interception": "Varlık yakalama",
+  "Asset interception": "Varlık keserleme",
   "Asset Interception": "Varlık Yakalama",
   "Asset nodes": "Varlık düğümleri",
   "Asset scope": "Varlık kapsamı",
@@ -3180,5 +3180,16 @@
   "A discovered entity of the engagement: company, root domain, subdomain, IP, service, endpoint or web app. Assets are the nodes the agents explore and test.": "Engajmanın keşfedilen bir varlığı: şirket, kök alan adı, alt alan adı, IP, servis, uç nokta veya web uygulaması. Varlıklar ajanların keşfettiği ve test ettiği düğümlerdir.",
   "Retention": "Saklama",
   "How long recordings, archives and logs are kept before cleanup. Storage options and retention windows live in System Settings; exports let you keep evidence beyond retention.": "Kayıtların, arşivlerin ve günlüklerin temizlenmeden önce ne kadar tutulduğu. Depolama seçenekleri ve saklama pencereleri Sistem Ayarları'ndadır; dışa aktarmalar kanıtı saklama süresinin ötesinde tutmanızı sağlar.",
-  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "Yakalanan trafiğe bağlı birebir kanıt (araç çıktısı veya HTTP alışverişi). Asla özetlenmez veya düzenlenmez — anlatım onu yorumlar; kanıt onu ispatlar."
+  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "Yakalanan trafiğe bağlı birebir kanıt (araç çıktısı veya HTTP alışverişi). Asla özetlenmez veya düzenlenmez — anlatım onu yorumlar; kanıt onu ispatlar.",
+  "Every LLM call the platform made: prompt/response, latency and token spend per profile. Use it to debug agent behavior and to tune which profile serves which agent.": "Platformun yaptığı her LLM çağrısı: profil başına prompt/yanıt, gecikme ve token harcaması. Ajan davranışında hata ayıklamak ve hangi profilin hangi ajana hizmet edeceğini ayarlamak için kullanın.",
+  "Log levels and filtering": "Günlük seviyeleri ve filtreleme",
+  "System logs stream live; filter by level (info/warn/error) and search by text. Retention is short — export the window you need before it rotates.": "Sistem günlükleri canlı akar; seviyeye göre (info/warn/error) filtreleyin ve metinle arayın. Saklama kısaştır — döngüye girmeden önce ihtiyacınız olan pencereyi dışa aktarın.",
+  "Tool execution console": "Araç yürütme konsolu",
+  "Run approved tools by hand with the same sandbox guardrails agents use. The history below records every execution with its arguments and result.": "Onaylı araçları, ajanların kullandığı aynı sandbox korumalarıyla elle çalıştırın. Aşağıdaki geçmiş her yürütmeyi argümanları ve sonucuyla kaydeder.",
+  "A real browser session the agents can drive, for targets that need JavaScript. Take over to inspect manually; hand back so the agents continue from your state.": "JavaScript gerektiren hedefler için ajanların kullanabileceği gerçek bir tarayıcı oturumu. Elle incelemek için devralın; ajanların sizin durumunuzdan devam etmesi için geri verin.",
+  "Chat modes": "Sohbet modları",
+  "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "Sohbet, görev çalışmazken platform asistanıyla, seçiliyken görevin ana ajanıyla konuşur. Bağlam ve onaylar seçilen kapsamı izler.",
+  "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "Ajanların hangi keşfedilen varlıklarla etkileşebileceğini kontrol eder. Onaylı girişler worker çıkışını genişletir; onaylanmayanlar erişim dışında kalır.",
+  "Chat bridge token": "Sohbet köprüsü token'ı",
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "Token bu köprüyü bir sohbet uygulaması görüşmesine bağlar. Uygulama sızdırmış olabileceğinde iptal edip yenileyin."
 }

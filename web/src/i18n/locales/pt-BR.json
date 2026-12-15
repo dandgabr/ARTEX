@@ -2811,7 +2811,7 @@
   "Extend task timeout by 15 minutes": "Extend task timeout by 15 minutes",
   "+15m": "+15m",
   "Browser": "Browser",
-  "Shared browser": "Shared browser",
+  "Shared browser": "Browser compartilhado",
   "The browser your agents drive. Take over to solve a CAPTCHA, enter a code or sign in, then hand it back; the agent continues in the same tab.": "The browser your agents drive. Take over to solve a CAPTCHA, enter a code or sign in, then hand it back; the agent continues in the same tab.",
   "You have control": "You have control",
   "Agent driving: {agent}": "Agent driving: {agent}",
@@ -3180,5 +3180,16 @@
   "A discovered entity of the engagement: company, root domain, subdomain, IP, service, endpoint or web app. Assets are the nodes the agents explore and test.": "Uma entidade descoberta do engajamento: empresa, domínio raiz, subdomínio, IP, serviço, endpoint ou web app. Ativos são os nós que os agentes exploram e testam.",
   "Retention": "Retenção",
   "How long recordings, archives and logs are kept before cleanup. Storage options and retention windows live in System Settings; exports let you keep evidence beyond retention.": "Por quanto tempo gravações, arquivos e logs são mantidos antes da limpeza. Opções de armazenamento e janelas de retenção ficam nas Configurações do sistema; exportações permitem manter evidência além da retenção.",
-  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "Prova verbatim (saída de ferramenta ou troca HTTP) vinculada ao tráfego capturado. Nunca parafraseada ou editada — a narrativa a interpreta; a evidência a prova."
+  "Verbatim proof (tool output or HTTP exchange) bound to captured traffic. Never paraphrased or edited — the narrative interprets it; the evidence proves it.": "Prova verbatim (saída de ferramenta ou troca HTTP) vinculada ao tráfego capturado. Nunca parafraseada ou editada — a narrativa a interpreta; a evidência a prova.",
+  "Every LLM call the platform made: prompt/response, latency and token spend per profile. Use it to debug agent behavior and to tune which profile serves which agent.": "Cada chamada de LLM que a plataforma fez: prompt/resposta, latência e gasto de tokens por perfil. Use para depurar comportamento do agente e ajustar qual perfil atende qual agente.",
+  "Log levels and filtering": "Níveis e filtragem de logs",
+  "System logs stream live; filter by level (info/warn/error) and search by text. Retention is short — export the window you need before it rotates.": "Os logs do sistema fluem ao vivo; filtre por nível (info/warn/error) e busque por texto. A retenção é curta — exporte a janela que precisa antes de rotacionar.",
+  "Tool execution console": "Console de execução",
+  "Run approved tools by hand with the same sandbox guardrails agents use. The history below records every execution with its arguments and result.": "Execute ferramentas aprovadas manualmente com as mesmas proteções de sandbox que os agentes usam. O histórico abaixo registra cada execução com argumentos e resultado.",
+  "A real browser session the agents can drive, for targets that need JavaScript. Take over to inspect manually; hand back so the agents continue from your state.": "Uma sessão real de browser que os agentes podem operar, para alvos que exigem JavaScript. Assuma o controle para inspecionar manualmente; devolva para que os agentes continuem do seu estado.",
+  "Chat modes": "Modos do chat",
+  "Chat talks to the platform assistant without a task running, or to the task's main agent when one is selected. Task context and approvals follow the selected scope.": "O Chat fala com o assistente da plataforma sem tarefa em execução, ou com o agente principal da tarefa quando um é selecionado. Contexto e aprovações seguem o escopo selecionado.",
+  "Controls which discovered assets the agents may interact with. Approved entries extend worker egress; unapproved ones stay out of reach.": "Controla com quais ativos descobertos os agentes podem interagir. Entradas aprovadas ampliam o egress do worker; não aprovadas ficam fora de alcance.",
+  "Chat bridge token": "Token da ponte de chat",
+  "The token binds this bridge to one chat app conversation. Revoke and regenerate it if the chat app may have leaked it.": "O token vincula esta ponte a uma conversa de um app de chat. Revogue e regenere se o app puder tê-lo vazado."
 }

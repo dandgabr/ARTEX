@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ScrollToEndArea } from "@/components/scroll-to-bottom-button";
 import {
   AlertDialog,
@@ -335,7 +336,10 @@ export default function LLMRecordsPage() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <RadioIcon className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-xl font-semibold tracking-tight">{t("LLM recording")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("LLM recording")}
+            <PageTour routeOverride="llm-records" />
+          </h1>
           <Badge variant="secondary">{total}</Badge>
         </div>
       </div>
@@ -458,7 +462,9 @@ export default function LLMRecordsPage() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
-                  <TableHead className="w-[130px]">{t("Time")}</TableHead>
+                  <TableHead className="w-[130px]" data-tour="tour-llmrec-view">
+                    {t("Time")}
+                  </TableHead>
                   <TableHead className="w-[60px]">{t("Task")}</TableHead>
                   <TableHead className="w-[90px]">{t("Worker")}</TableHead>
                   <TableHead className="w-[100px]">{t("Profile")}</TableHead>
