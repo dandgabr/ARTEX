@@ -5046,8 +5046,12 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The platform language localizes the fixed template strings (headings,
+	// labels). Narrative data stays as stored. The client sends its UI locale;
+	// unknown values fall back to English.
+	loc := report.ResolveLocale(r.URL.Query().Get("locale"))
 	md := report.Markdown(report.Input{
-		Title: t.Description, Goal: t.Goal, GeneratedAt: time.Now(),
+		Title: t.Description, Goal: t.Goal, Locale: loc, GeneratedAt: time.Now(),
 		AssetCounts: counts, Findings: findings, Coverage: ledger,
 		Quality: quality,
 	})

@@ -16,6 +16,7 @@ import (
 type Input struct {
 	Title       string
 	Goal        string
+	Locale      string // platform language for the fixed template strings; "en" fallback
 	GeneratedAt time.Time
 	AssetCounts map[string]int
 	Findings    []*db.Node
@@ -77,10 +78,11 @@ func severityRank(s string) int {
 
 // Markdown renders the report.
 func Markdown(in Input) string {
+	r := stringsFor(ResolveLocale(in.Locale))
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Penetration Test Report — %s\n\n", nz(in.Title, "Unnamed task"))
-	fmt.Fprintf(&b, "- **Task goal**: %s\n", nz(in.Goal, "(unspecified)"))
-	fmt.Fprintf(&b, "- **Generated at**: %s\n\n", in.GeneratedAt.Format("2006-01-02 15:04:05"))
+	fmt.Fprintf(&b, "# %s — %s\n\n", r.Title, nz(in.Title, r.UnnamedTask))
+	fmt.Fprintf(&b, "- **%s**: %s\n", r.TaskGoal, nz(in.Goal, r.Unspecified))
+	fmt.Fprintf(&b, "- **%s**: %s\n\n", r.GeneratedAt, in.GeneratedAt.Format("2006-01-02 15:04:05"))
 
 	// A finding triaged as false positive, duplicate or ignored is not a
 	// vulnerability of this task (the same rule as findings_total and goal
@@ -104,12 +106,12 @@ func Markdown(in Input) string {
 	}
 
 	// summary
-	fmt.Fprintf(&b, "## Summary\n\n")
-	fmt.Fprintf(&b, "- Confirmed findings: **%d**\n", len(fs))
+	fmt.Fprintf(&b, "## %s\n\n", r.Summary)
+	fmt.Fprintf(&b, "- %s: **%d**\n", r.Confirmed, len(fs))
 	if excluded > 0 {
-		fmt.Fprintf(&b, "- Left out after triage (false positive, duplicate or ignored): %d\n", excluded)
+		fmt.Fprintf(&b, "- %s: %d\n", r.LeftOut, excluded)
 	}
-	fmt.Fprintf(&b, "- Assets: ")
+	fmt.Fprintf(&b, "- %s: ", r.Assets)
 	var types []string
 	for t := range in.AssetCounts {
 		types = append(types, t)
@@ -124,9 +126,9 @@ func Markdown(in Input) string {
 	b.WriteString("\n\n")
 
 	// findings
-	fmt.Fprintf(&b, "## Findings\n\n")
+	fmt.Fprintf(&b, "## %s\n\n", r.Findings)
 	if len(fs) == 0 {
-		b.WriteString("_No vulnerabilities confirmed this time._\n\n")
+		fmt.Fprintf(&b, "_%s_\n\n", r.NoFindings)
 	} else {
 		sort.SliceStable(fs, func(i, j int) bool { return severityRank(fs[i].Severity) < severityRank(fs[j].Severity) })
 		for i, f := range fs {
@@ -134,25 +136,25 @@ func Markdown(in Input) string {
 			fmt.Fprintf(&b, "%s\n\n", nz(f.Summary, ""))
 			b.WriteString(qualityBullets(f.Q, true)) // honest proof strength, including its gaps
 			if f.PoC != "" {
-				fmt.Fprintf(&b, "**PoC / Evidence:**\n\n%s\n", fencedBlock(f.PoC))
+				fmt.Fprintf(&b, "**%s:**\n\n%s\n", r.PoCEvidence, fencedBlock(f.PoC))
 			}
 			b.WriteString(qualityNarrative(f.Q)) // why it holds / what failed, only when written
 			// The same warning, from the same helper, that the findings export prints: a
 			// report written against older evidence is stale on both surfaces or on neither.
 			b.WriteString(staleReportNotice(f.Q.ReportStale()))
-			b.WriteString(detailedReport(f.Q.Report, "**Detailed report:**"))
+			b.WriteString(detailedReport(f.Q.Report, "**"+r.DetailedReport+":**"))
 		}
 	}
 
 	if c := in.Coverage; c != nil {
-		fmt.Fprintf(&b, "## Coverage gaps\n\n")
+		fmt.Fprintf(&b, "## %s\n\n", r.CoverageGaps)
 		if c.Completeness != nil {
-			fmt.Fprintf(&b, "- **Completeness**: %s. %s\n", c.Completeness.State, c.Completeness.Caveat)
+			fmt.Fprintf(&b, "- **%s**: %s. %s\n", r.Completeness, c.Completeness.State, c.Completeness.Caveat)
 		}
-		fmt.Fprintf(&b, "- Ledger entries: %d, open gaps: %d\n", len(c.Entries), len(c.Gaps))
+		fmt.Fprintf(&b, "- %s: %d, %s: %d\n", r.LedgerEntries, len(c.Entries), r.OpenGaps, len(c.Gaps))
 		for i, g := range c.Gaps {
 			if i == reportMaxGaps {
-				fmt.Fprintf(&b, "- and %d more (see the coverage API)\n", len(c.Gaps)-reportMaxGaps)
+				fmt.Fprintf(&b, "- %s\n", fmt.Sprintf(r.MoreGaps, len(c.Gaps)-reportMaxGaps))
 				break
 			}
 			fmt.Fprintf(&b, "- %s\n", g)

@@ -22,7 +22,7 @@ func TestMarkdownCoverageGaps(t *testing.T) {
 		l    *db.CoverageLedger
 		want []string
 	}{
-		{"ledger", l, []string{"## Coverage gaps", "timeout", "Incomplete scan", "open gaps: 2", "- unrecorded_risk_class sqli", "- needs_follow_up /a xss"}},
+		{"ledger", l, []string{"## Coverage gaps", "timeout", "Incomplete scan", "Ledger entries: 1, open gaps: 2", "- unrecorded_risk_class sqli", "- needs_follow_up /a xss"}},
 		{"coverage off", nil, nil},
 	}
 	for _, c := range cases {
