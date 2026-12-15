@@ -22,6 +22,7 @@ import { toast } from "sonner";
 
 import { HttpCodeBlock } from "@/components/http-code-block";
 import { LinkTrafficDialog } from "@/components/link-traffic-dialog";
+import { PageTour } from "@/components/page-tour";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -406,7 +407,10 @@ export default function TrafficPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Traffic")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Traffic")}
+            <PageTour routeOverride="traffic" />
+          </h1>
           <p className="text-muted-foreground text-sm">{t("Global recording proxy · all HTTP traffic")}</p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-4 text-sm">
@@ -465,7 +469,9 @@ export default function TrafficPage() {
         className="flex min-h-0 flex-1 flex-col gap-4"
       >
         <TabsList className="w-fit">
-          <TabsTrigger value="exchanges">{t("Exchanges")}</TabsTrigger>
+          <TabsTrigger value="exchanges" data-tour="tour-traffic-capture">
+            {t("Exchanges")}
+          </TabsTrigger>
           <TabsTrigger value="hooks">{t("Hooks")}</TabsTrigger>
         </TabsList>
 

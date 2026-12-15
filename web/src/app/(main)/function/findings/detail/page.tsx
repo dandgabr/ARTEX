@@ -13,6 +13,7 @@ import { FindingRetestPanel } from "@/components/finding-retest-panel";
 import { FindingTrafficPanel } from "@/components/finding-traffic-panel";
 import { LocalizedContent } from "@/components/localized-content";
 import { Markdown } from "@/components/markdown";
+import { PageTour } from "@/components/page-tour";
 import { ScrollToEndArea } from "@/components/scroll-to-bottom-button";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -59,7 +60,7 @@ function fmtTime(ts: string) {
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 py-2.5">
-      <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">{label}</span>
+      <span className="shrink-0 pt-0.5 text-muted-foreground text-xs">{label}</span>
       <div className="flex min-w-0 flex-col items-end gap-1 text-right text-sm">{children}</div>
     </div>
   );
@@ -169,10 +170,11 @@ function FindingDetailInner() {
             </Link>
           </Button>
           <ShieldAlertIcon className="size-4 text-muted-foreground" />
-          <h1 className="max-w-md truncate text-sm font-semibold" title={title}>
+          <h1 className="max-w-md truncate font-semibold text-sm" title={title}>
             {title}
           </h1>
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">#{finding.id}</code>
+          <PageTour routeOverride="findings.detail" />
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">#{finding.id}</code>
           <Separator orientation="vertical" className="mx-1 h-4" />
           <StatusBadge domain="severity" value={finding.severity} dot />
           <StatusBadge domain="finding" value={finding.status} dot />
@@ -183,7 +185,9 @@ function FindingDetailInner() {
           )}
         </div>
         <TabsList>
-          <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
+          <TabsTrigger value="overview" data-tour="tour-fd-digest">
+            {t("Overview")}
+          </TabsTrigger>
           <TabsTrigger value="lineage">{t("Exploration graph")}</TabsTrigger>
         </TabsList>
       </header>
@@ -203,14 +207,18 @@ function FindingDetailInner() {
                   {finding.summary ? (
                     <LocalizedContent text={finding.summary} locale={locale} prose />
                   ) : (
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{t("(no digest)")}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{t("(no digest)")}</p>
                   )}
                 </CardContent>
               </Card>
-              <FindingRetestPanel key={id} findingId={id} readOnly={finding.inherited} onCompleted={load} />
+              <div data-tour="tour-fd-retest" className="min-w-0">
+                <FindingRetestPanel key={id} findingId={id} readOnly={finding.inherited} onCompleted={load} />
+              </div>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">{t("Evidence / PoC")}</CardTitle>
+                  <CardTitle className="text-sm" data-tour="tour-fd-evidence">
+                    {t("Evidence / PoC")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {finding.evidence ? (
@@ -218,10 +226,10 @@ function FindingDetailInner() {
                       contentKey={finding.evidence}
                       viewportClassName="max-h-[46vh] rounded-md bg-muted px-3 py-2"
                     >
-                      <pre className="font-mono text-xs whitespace-pre-wrap">{finding.evidence}</pre>
+                      <pre className="whitespace-pre-wrap font-mono text-xs">{finding.evidence}</pre>
                     </ScrollToEndArea>
                   ) : (
-                    <p className="text-sm text-muted-foreground">{t("(no evidence)")}</p>
+                    <p className="text-muted-foreground text-sm">{t("(no evidence)")}</p>
                   )}
                 </CardContent>
               </Card>
@@ -231,7 +239,7 @@ function FindingDetailInner() {
                     <CardTitle className="text-sm">{t("Counterevidence")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{finding.counterevidence}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{finding.counterevidence}</p>
                   </CardContent>
                 </Card>
               )}
@@ -241,17 +249,19 @@ function FindingDetailInner() {
                     <CardTitle className="text-sm">{t("Confidence rationale")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{finding.confidence_rationale}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{finding.confidence_rationale}</p>
                   </CardContent>
                 </Card>
               )}
-              <FindingTrafficPanel
-                key={id}
-                findingId={id}
-                contextTask={contextTaskId || undefined}
-                readOnly={finding.inherited}
-                onChanged={load}
-              />
+              <div data-tour="tour-fd-traffic" className="min-w-0">
+                <FindingTrafficPanel
+                  key={id}
+                  findingId={id}
+                  contextTask={contextTaskId || undefined}
+                  readOnly={finding.inherited}
+                  onChanged={load}
+                />
+              </div>
               {/* Below evidence: detailed report (rendered Markdown) */}
               <Card>
                 <CardHeader className="flex-row items-center justify-between">
@@ -274,7 +284,7 @@ function FindingDetailInner() {
                       <Markdown text={finding.report} />
                     </ScrollToEndArea>
                   ) : (
-                    <p className="text-sm text-muted-foreground">{t("No detailed report yet.")}</p>
+                    <p className="text-muted-foreground text-sm">{t("No detailed report yet.")}</p>
                   )}
                 </CardContent>
               </Card>
@@ -288,7 +298,7 @@ function FindingDetailInner() {
               <CardContent className="divide-y">
                 {/* Vulnerability ID */}
                 <FieldRow label={t("Vulnerability ID")}>
-                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
                     #{finding.id}
                   </code>
                 </FieldRow>

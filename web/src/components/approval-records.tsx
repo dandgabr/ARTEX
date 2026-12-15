@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { TablePagination } from "@/components/table-pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -769,121 +770,125 @@ function ApprovalTable({
     });
   }
   return (
-    <Table className="table-fixed" aria-label={label}>
-      <TableHeader>
-        <TableRow>
-          {selection ? (
+    <div data-tour="tour-approvals-queue" className="min-w-0">
+      <Table className="table-fixed" aria-label={label}>
+        <TableHeader>
+          <TableRow>
+            {selection ? (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label={t("Select all pending approvals on this page")}
+                  checked={allChecked}
+                  disabled={busy || !rows.length}
+                  onCheckedChange={() => selection.toggleAll()}
+                />
+              </TableHead>
+            ) : null}
             <TableHead className="w-10">
-              <Checkbox
-                aria-label={t("Select all pending approvals on this page")}
-                checked={allChecked}
-                disabled={busy || !rows.length}
-                onCheckedChange={() => selection.toggleAll()}
-              />
+              <span className="sr-only">{t("Expand details")}</span>
             </TableHead>
-          ) : null}
-          <TableHead className="w-10">
-            <span className="sr-only">{t("Expand details")}</span>
-          </TableHead>
-          <TableHead className="hidden w-14 sm:table-cell">#</TableHead>
-          <TableHead className="w-28">{t("Tool")}</TableHead>
-          <TableHead className="hidden md:table-cell">{t("Source")}</TableHead>
-          <TableHead className="hidden lg:table-cell">{t("Matched rule")}</TableHead>
-          <TableHead className="hidden xl:table-cell">{t("Arguments")}</TableHead>
-          <TableHead className="w-24">{t("Status")}</TableHead>
-          <TableHead className="hidden w-24 lg:table-cell">{t("Decided by")}</TableHead>
-          <TableHead className="hidden w-36 lg:table-cell">{t("Requested at")}</TableHead>
-          <TableHead className="hidden w-36 xl:table-cell">{t("Decided at")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => {
-          const open = expanded.has(row.id);
-          const panelID = `${prefix}-${row.id}`;
-          return (
-            <React.Fragment key={row.id}>
-              <TableRow
-                data-state={open ? "selected" : undefined}
-                className="cursor-pointer"
-                onClick={() => toggle(row.id)}
-              >
-                {selection ? (
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      aria-label={t("Select approval #{id}", { id: row.id })}
-                      checked={selection.selected.has(row.id)}
-                      disabled={busy || row.status !== "pending"}
-                      onCheckedChange={() => selection.toggle(row.id)}
-                    />
+            <TableHead className="hidden w-14 sm:table-cell">#</TableHead>
+            <TableHead className="w-28">{t("Tool")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("Source")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Matched rule")}</TableHead>
+            <TableHead className="hidden xl:table-cell">{t("Arguments")}</TableHead>
+            <TableHead className="w-24">{t("Status")}</TableHead>
+            <TableHead className="hidden w-24 lg:table-cell">{t("Decided by")}</TableHead>
+            <TableHead className="hidden w-36 lg:table-cell">{t("Requested at")}</TableHead>
+            <TableHead className="hidden w-36 xl:table-cell">{t("Decided at")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => {
+            const open = expanded.has(row.id);
+            const panelID = `${prefix}-${row.id}`;
+            return (
+              <React.Fragment key={row.id}>
+                <TableRow
+                  data-state={open ? "selected" : undefined}
+                  className="cursor-pointer"
+                  onClick={() => toggle(row.id)}
+                >
+                  {selection ? (
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        aria-label={t("Select approval #{id}", { id: row.id })}
+                        checked={selection.selected.has(row.id)}
+                        disabled={busy || row.status !== "pending"}
+                        onCheckedChange={() => selection.toggle(row.id)}
+                      />
+                    </TableCell>
+                  ) : null}
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={
+                        open ? t("Collapse approval #{id}", { id: row.id }) : t("Expand approval #{id}", { id: row.id })
+                      }
+                      aria-expanded={open}
+                      aria-controls={open ? panelID : undefined}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(row.id);
+                      }}
+                    >
+                      {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
+                    </Button>
                   </TableCell>
-                ) : null}
-                <TableCell>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={
-                      open ? t("Collapse approval #{id}", { id: row.id }) : t("Expand approval #{id}", { id: row.id })
-                    }
-                    aria-expanded={open}
-                    aria-controls={open ? panelID : undefined}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggle(row.id);
-                    }}
-                  >
-                    {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
-                  </Button>
-                </TableCell>
-                <TableCell className="hidden text-muted-foreground sm:table-cell">{row.id}</TableCell>
-                <TableCell>
-                  <div className="flex min-w-0 flex-col items-start gap-1">
-                    <code className="block max-w-full truncate text-xs">{row.tool_name}</code>
-                    <RiskBadge risk={row.risk} />
-                  </div>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <div className="flex flex-col gap-1">
-                    <span className="truncate" title={originLabel(row)}>
-                      <ApprovalOrigin row={row} />
-                    </span>
-                    <span className="truncate text-muted-foreground text-xs">
-                      {row.agent_name || row.conv_agent_key}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <MatchCell row={row} />
-                </TableCell>
-                <TableCell className="hidden xl:table-cell">
-                  <code className="block truncate text-muted-foreground text-xs">{JSON.stringify(row.tool_input)}</code>
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={row.status} />
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <DecidedByBadge row={row} />
-                </TableCell>
-                <TableCell className="hidden text-muted-foreground text-xs lg:table-cell">
-                  {formatShortDateTime(row.created_at, { empty: "—" })}
-                </TableCell>
-                <TableCell className="hidden text-muted-foreground text-xs xl:table-cell">
-                  {formatShortDateTime(row.decided_at, { empty: "—" })}
-                </TableCell>
-              </TableRow>
-              {open ? (
-                <TableRow className="hover:bg-transparent has-aria-expanded:bg-transparent">
-                  <TableCell colSpan={columns} className="whitespace-normal p-0">
-                    <section id={panelID} aria-label={t("Approval details #{id}", { id: row.id })}>
-                      <ApprovalDetail row={row} busy={busy} decide={decide} revision={revision} />
-                    </section>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">{row.id}</TableCell>
+                  <TableCell>
+                    <div className="flex min-w-0 flex-col items-start gap-1">
+                      <code className="block max-w-full truncate text-xs">{row.tool_name}</code>
+                      <RiskBadge risk={row.risk} />
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    <div className="flex flex-col gap-1">
+                      <span className="truncate" title={originLabel(row)}>
+                        <ApprovalOrigin row={row} />
+                      </span>
+                      <span className="truncate text-muted-foreground text-xs">
+                        {row.agent_name || row.conv_agent_key}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    <MatchCell row={row} />
+                  </TableCell>
+                  <TableCell className="hidden xl:table-cell">
+                    <code className="block truncate text-muted-foreground text-xs">
+                      {JSON.stringify(row.tool_input)}
+                    </code>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={row.status} />
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    <DecidedByBadge row={row} />
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground text-xs lg:table-cell">
+                    {formatShortDateTime(row.created_at, { empty: "—" })}
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground text-xs xl:table-cell">
+                    {formatShortDateTime(row.decided_at, { empty: "—" })}
                   </TableCell>
                 </TableRow>
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </TableBody>
-    </Table>
+                {open ? (
+                  <TableRow className="hover:bg-transparent has-aria-expanded:bg-transparent">
+                    <TableCell colSpan={columns} className="whitespace-normal p-0">
+                      <section id={panelID} aria-label={t("Approval details #{id}", { id: row.id })}>
+                        <ApprovalDetail row={row} busy={busy} decide={decide} revision={revision} />
+                      </section>
+                    </TableCell>
+                  </TableRow>
+                ) : null}
+              </React.Fragment>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
@@ -1069,7 +1074,10 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ClipboardListIcon className="size-5 text-muted-foreground" />
-          <h1 className="font-semibold text-xl">{title}</h1>
+          <h1 className="flex items-center gap-2 font-semibold text-xl">
+            {title}
+            <PageTour routeOverride="intercept.approvals" />
+          </h1>
           {pending.length ? <Badge variant="secondary">{t("{count} pending", { count: pending.length })}</Badge> : null}
         </div>
         <Button variant="outline" size="sm" onClick={() => void load(true)} disabled={loading || refreshing}>

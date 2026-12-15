@@ -6,6 +6,7 @@ import { isCancelledError, useMutation, useQuery, useQueryClient } from "@tansta
 import { BotIcon, ListFilterIcon, PencilIcon, PlusIcon, ShieldAlertIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -603,7 +604,10 @@ export default function InterceptPage() {
       <div className="flex items-center gap-2.5">
         <ShieldAlertIcon className="h-5 w-5 shrink-0" />
         <div>
-          <h1 className="text-lg font-semibold leading-tight">{t("Command interception")}</h1>
+          <h1 className="flex items-center gap-2 text-lg font-semibold leading-tight">
+            {t("Command interception")}
+            <PageTour routeOverride="intercept.rules" />
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {t(
               "Tools are matched against interception rules before execution; unmatched commands can be judged by the model fallback",
@@ -657,7 +661,9 @@ export default function InterceptPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="flex-1">
         <TabsList>
-          <TabsTrigger value="rules">{t("Interception rules")}</TabsTrigger>
+          <TabsTrigger value="rules" data-tour="tour-intercept-match">
+            {t("Interception rules")}
+          </TabsTrigger>
           <TabsTrigger value="judge">{t("Model config")}</TabsTrigger>
         </TabsList>
 

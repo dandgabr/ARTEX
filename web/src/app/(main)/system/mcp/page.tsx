@@ -6,6 +6,7 @@ import { type Query, useMutation, useQueries, useQuery, useQueryClient } from "@
 import { PlusIcon, RefreshCwIcon, ServerIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -413,7 +414,10 @@ export default function MCPPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">MCP</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          MCP
+          <PageTour routeOverride="mcp" />
+        </h1>
         <p className="text-muted-foreground text-sm">{t("External MCP tool servers · visibility granted per agent")}</p>
       </div>
 
@@ -439,7 +443,9 @@ export default function MCPPage() {
             <CardHeader className="gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <ServerIcon className="text-muted-foreground size-4 shrink-0" />
-                <CardTitle className="truncate text-base">{s.name}</CardTitle>
+                <CardTitle className="truncate text-base" data-tour="tour-mcp-servers">
+                  {s.name}
+                </CardTitle>
                 <div className="ml-auto flex shrink-0 items-center gap-2" data-card-click-ignore>
                   <Switch
                     checked={s.enabled}

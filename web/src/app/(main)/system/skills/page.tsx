@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
 import { MarkdownEditor } from "@/components/markdown-editor";
+import { PageTour } from "@/components/page-tour";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -796,7 +797,10 @@ export default function SkillsPage() {
     <div data-content-padding="false" className="flex flex-1 flex-col overflow-hidden">
       <div className="flex items-center gap-3 border-b px-4 py-2.5 lg:px-6">
         <div className="flex flex-col gap-0.5">
-          <h1 className="font-semibold text-sm leading-tight">{t("Skill")}</h1>
+          <h1 className="flex items-center gap-2 font-semibold text-sm leading-tight">
+            {t("Skill")}
+            <PageTour routeOverride="skills" variant="sheet" />
+          </h1>
           <p className="text-muted-foreground text-xs">
             {t("Skill library · agentskills.io spec · visibility granted per agent")}
           </p>
@@ -805,7 +809,7 @@ export default function SkillsPage() {
         {missing.length > 0 && (
           <Popover>
             <PopoverTrigger asChild>
-              <Button size="sm" variant="outline" className="ml-auto">
+              <Button size="sm" variant="outline" className="ml-auto" data-tour="tour-skills-gaps">
                 <AlertTriangleIcon className="size-3.5 text-amber-700 dark:text-amber-400" />
                 {t("{count} missed calls", { count: missing.length })}
               </Button>
@@ -859,7 +863,7 @@ export default function SkillsPage() {
       <div className="flex flex-1 overflow-hidden">
         {/* ── left file tree ── */}
         <div className="flex w-64 shrink-0 flex-col border-r">
-          <div className="flex flex-col gap-2 border-b p-2">
+          <div data-tour="tour-skills-install" className="flex flex-col gap-2 border-b p-2">
             <Button
               size="sm"
               variant="outline"

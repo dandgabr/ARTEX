@@ -5,6 +5,7 @@ import * as React from "react";
 import { AlertCircleIcon, CheckCircle2Icon, DownloadIcon, PlugZapIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +39,10 @@ export default function AssetSyncPage() {
   return (
     <div className="p-4 md:p-6">
       <div className="mb-4">
-        <h1 className="font-semibold text-xl">{t("Asset sync")}</h1>
+        <h1 className="flex items-center gap-2 font-semibold text-xl">
+          {t("Asset sync")}
+          <PageTour routeOverride="sync" />
+        </h1>
         <p className="text-muted-foreground text-sm">{t("Sync assets into the store from external data sources")}</p>
       </div>
       <Tabs defaultValue="scopesentry">
@@ -137,7 +141,7 @@ function DataSourceCard({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row items-center justify-between" data-tour="tour-sync-source">
         <CardTitle className="flex items-center gap-2 text-base">
           <PlugZapIcon className="size-4" /> {t("Data source status")}
           <StatusBadge status={status} loading={loading} />
@@ -335,7 +339,7 @@ function SyncWorkbench() {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader data-tour="tour-sync-scope">
         <CardTitle className="text-base">{t("Pick data to sync")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -399,9 +403,11 @@ function SyncWorkbench() {
           </Button>
           <div className="flex-1" />
           <span className="text-muted-foreground text-xs">{t("{count} selected", { count: selected.size })}</span>
-          <Button onClick={runSync} disabled={syncing || selected.size === 0}>
-            <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} /> {t("Sync selected")}
-          </Button>
+          <div data-tour="tour-sync-run">
+            <Button onClick={runSync} disabled={syncing || selected.size === 0}>
+              <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} /> {t("Sync selected")}
+            </Button>
+          </div>
         </div>
 
         {/* List */}

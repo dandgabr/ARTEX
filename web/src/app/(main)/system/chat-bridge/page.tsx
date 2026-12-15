@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlugZapIcon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,7 +117,10 @@ export default function ChatBridgePage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
-        <h1 className="font-semibold text-xl tracking-tight">{t("Chat bot")}</h1>
+        <h1 className="flex items-center gap-2 font-semibold text-xl tracking-tight">
+          {t("Chat bot")}
+          <PageTour routeOverride="chat-bridge" />
+        </h1>
         <p className="text-muted-foreground text-sm">
           {t(
             "Talk to ARTEX from Telegram. Only the chats you allow below can use the bot; every other chat gets one refusal and is then ignored.",
@@ -173,7 +177,9 @@ export default function ChatBridgePage() {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="cb-token">{t("Bot token")}</Label>
+            <div data-tour="tour-bridge-token">
+              <Label htmlFor="cb-token">{t("Bot token")}</Label>
+            </div>
             <Input
               id="cb-token"
               type="password"

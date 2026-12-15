@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -227,6 +228,7 @@ export default function WorkspacePage() {
           ))}
         </div>
         <div className="flex items-center gap-2">
+          <PageTour routeOverride="workspace" />
           <Button variant="outline" size="sm" onClick={() => dispatch({ type: "mkdirOpenChanged", open: true })}>
             <FolderPlusIcon /> {t("New folder")}
           </Button>
@@ -245,7 +247,7 @@ export default function WorkspacePage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Name")}</TableHead>
+                <TableHead data-tour="tour-workspace-artifacts">{t("Name")}</TableHead>
                 <TableHead className="w-28 text-right">{t("Size")}</TableHead>
                 <TableHead className="w-40">{t("Modified")}</TableHead>
                 <TableHead className="w-24 text-right">{t("Actions")}</TableHead>

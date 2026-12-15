@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellIcon, PlusIcon, SendIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -313,7 +314,10 @@ export default function NotifyPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Notifications")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Notifications")}
+            <PageTour routeOverride="notify" />
+          </h1>
           <p className="text-muted-foreground text-sm">
             {t(
               "Push findings to DingTalk / Feishu / WeCom and other channels · each channel has its own delivery timing and filter rules",
@@ -445,7 +449,9 @@ export default function NotifyPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="channels">{t("Channels")}</TabsTrigger>
+          <TabsTrigger value="channels" data-tour="tour-notify-routing">
+            {t("Channels")}
+          </TabsTrigger>
           <TabsTrigger value="deliveries">{t("Delivery log")}</TabsTrigger>
         </TabsList>
 

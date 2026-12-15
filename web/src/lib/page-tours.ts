@@ -34,6 +34,52 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
   ],
   "system.llm": [{ anchor: "tour-llm-profile", helpEntry: "llm.profile" }],
   "system.settings": [{ anchor: "tour-llm-concurrency", helpEntry: "settings.worker-concurrency" }],
+  "tasks.detail": [
+    { anchor: "tour-tasksd-overview", helpEntry: "tasks.detail.overview" },
+    { anchor: "tour-tasksd-lineage", helpEntry: "tasks.detail.graph" },
+    { anchor: "tour-tasksd-actions", helpEntry: "tasks.detail.lifecycle" },
+  ],
+  findings: [
+    { anchor: "tour-findings-views", helpEntry: "findings.views" },
+    { anchor: "tour-findings-severity", helpEntry: "concepts.severity" },
+    { anchor: "tour-findings-triage", helpEntry: "concepts.disposition" },
+  ],
+  "findings.detail": [
+    { anchor: "tour-fd-digest", helpEntry: "findings.detail.digest" },
+    { anchor: "tour-fd-retest", helpEntry: "findings.detail.retest" },
+    { anchor: "tour-fd-traffic", helpEntry: "findings.detail.traffic" },
+  ],
+  assets: [
+    { anchor: "tour-assets-dsl", helpEntry: "assets.dsl" },
+    { anchor: "tour-assets-kinds", helpEntry: "assets.kinds" },
+  ],
+  sync: [
+    { anchor: "tour-sync-source", helpEntry: "sync.source" },
+    { anchor: "tour-sync-scope", helpEntry: "sync.scope" },
+    { anchor: "tour-sync-run", helpEntry: "sync.run" },
+  ],
+  agents: [
+    { anchor: "tour-agents-list", helpEntry: "agents.lifecycle" },
+    { anchor: "tour-agents-skills", helpEntry: "agents.skills" },
+  ],
+  skills: [
+    { anchor: "tour-skills-install", helpEntry: "skills.install" },
+    { anchor: "tour-skills-gaps", helpEntry: "agents.skills" },
+  ],
+  "system.tools": [{ anchor: "tour-tools-scope", helpEntry: "tools.grants" }],
+  mcp: [{ anchor: "tour-mcp-servers", helpEntry: "mcp.servers" }],
+  "intercept.rules": [{ anchor: "tour-intercept-match", helpEntry: "intercept.rules.match" }],
+  "intercept.approvals": [{ anchor: "tour-approvals-queue", helpEntry: "approvals.queue" }],
+  notify: [{ anchor: "tour-notify-routing", helpEntry: "notify.routing" }],
+  workspace: [{ anchor: "tour-workspace-artifacts", helpEntry: "workspace.artifacts" }],
+  traffic: [{ anchor: "tour-traffic-capture", helpEntry: "traffic.capture" }],
+  "llm-records": [{ anchor: "tour-llmrec-view", helpEntry: "llm_records.view" }],
+  logs: [{ anchor: "tour-logs-levels", helpEntry: "logs.levels" }],
+  commands: [{ anchor: "tour-cmd-console", helpEntry: "commands.console" }],
+  browser: [{ anchor: "tour-browser-session", helpEntry: "browser.session" }],
+  chat: [{ anchor: "tour-chat-mode", helpEntry: "chat.mode" }],
+  "intercept.assets": [{ anchor: "tour-intassets-scope", helpEntry: "intercept_assets.scope" }],
+  "chat-bridge": [{ anchor: "tour-bridge-token", helpEntry: "chat_bridge.token" }],
 };
 
 // tourForRoute resolves a route (dotted key, or pathname like /system/settings)
@@ -82,6 +128,7 @@ export function startPageTour(route: string, onDone?: () => void): void {
   const driverObj = driver({
     steps,
     showProgress: true,
+    animate: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     nextBtnText: t("Next"),
     prevBtnText: t("Back"),
     doneBtnText: t("Finish"),

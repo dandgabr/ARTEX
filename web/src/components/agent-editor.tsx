@@ -286,7 +286,9 @@ export function AgentEditor({
         <TabsTrigger value="prompt">{t("Config & Prompt")}</TabsTrigger>
         <TabsTrigger value="wrapup">{t("Wrap-up Prompt")}</TabsTrigger>
         <TabsTrigger value="mcp">MCP</TabsTrigger>
-        <TabsTrigger value="skill">{t("Skill")}</TabsTrigger>
+        <TabsTrigger value="skill" data-tour="tour-agents-skills">
+          {t("Skill")}
+        </TabsTrigger>
         <TabsTrigger value="tools">{t("Tools")}</TabsTrigger>
         {isCustom && <TabsTrigger value="triggers">{t("Triggers")}</TabsTrigger>}
       </TabsList>

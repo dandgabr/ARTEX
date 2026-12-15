@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ScrollToEndArea } from "@/components/scroll-to-bottom-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -183,7 +184,10 @@ export default function LogsPage() {
   return (
     <div className="flex flex-1 flex-col gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{t("System logs")}</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          {t("System logs")}
+          <PageTour routeOverride="logs" />
+        </h1>
         <p className="text-muted-foreground text-sm">
           {t("Live backend log stream (planner / worker / database / traffic …)")}
         </p>
@@ -196,7 +200,7 @@ export default function LogsPage() {
             onChange={(e) => dispatch({ type: "queryChanged", q: e.target.value })}
             className="h-8 max-w-xs"
           />
-          <div className="flex gap-1">
+          <div data-tour="tour-logs-levels" className="flex gap-1">
             {(["all", "info", "warn", "error"] as const).map((lv) => (
               <Button
                 key={lv}

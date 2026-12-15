@@ -41,7 +41,7 @@ test("every PAGE_TOURS step references a known HELP_REGISTRY entry or inline cop
   // transpiling JSX in this harness.
   const src = readFileSync(`${web}src/components/help-popover.tsx`, "utf8");
   const block = src.slice(src.indexOf("export const HELP_REGISTRY"), src.indexOf("export function helpEntry"));
-  const registry = Object.fromEntries([...block.matchAll(/"([a-z.-]+)":\s*\{/g)].map((m) => [m[1], {}]));
+  const registry = Object.fromEntries([...block.matchAll(/"([a-z_.\-]+)":\s*\{/g)].map((m) => [m[1], {}]));
   for (const [route, steps] of Object.entries(PAGE_TOURS)) {
     assert.ok(steps.length > 0, `${route}: empty tour`);
     for (const step of steps) {
@@ -58,8 +58,30 @@ test("every PAGE_TOURS anchor exists in the source tree (data-tour)", () => {
   const { PAGE_TOURS } = loadModule("src/lib/page-tours.ts");
   const anchorFiles = [
     "src/app/(main)/function/tasks/page.tsx",
+    "src/app/(main)/function/tasks/detail/page.tsx",
+    "src/app/(main)/function/findings/page.tsx",
+    "src/app/(main)/function/findings/detail/page.tsx",
+    "src/app/(main)/function/assets/page.tsx",
+    "src/app/(main)/function/sync/page.tsx",
     "src/app/(main)/system/llm/page.tsx",
     "src/app/(main)/system/settings/page.tsx",
+    "src/app/(main)/system/agents/page.tsx",
+    "src/app/(main)/system/skills/page.tsx",
+    "src/app/(main)/system/tools/page.tsx",
+    "src/app/(main)/system/mcp/page.tsx",
+    "src/app/(main)/system/intercept/page.tsx",
+    "src/app/(main)/system/notify/page.tsx",
+    "src/app/(main)/function/workspace/page.tsx",
+    "src/app/(main)/function/traffic/page.tsx",
+    "src/components/approval-records.tsx",
+    "src/components/agent-editor.tsx",
+    "src/app/(main)/function/llm-records/page.tsx",
+    "src/app/(main)/system/logs/page.tsx",
+    "src/app/(main)/function/commands/page.tsx",
+    "src/app/(main)/function/browser/page.tsx",
+    "src/app/(main)/chat/page.tsx",
+    "src/app/(main)/system/intercept/assets/page.tsx",
+    "src/app/(main)/system/chat-bridge/page.tsx",
   ];
   const corpus = anchorFiles.map((f) => readFileSync(`${web}${f}`, "utf8")).join("\n");
   for (const [route, steps] of Object.entries(PAGE_TOURS)) {

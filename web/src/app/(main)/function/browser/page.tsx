@@ -17,6 +17,7 @@ import {
   XIcon,
 } from "lucide-react";
 
+import { PageTour } from "@/components/page-tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -273,7 +274,10 @@ export default function SharedBrowserPage() {
     <div className="flex flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Shared browser")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Shared browser")}
+            <PageTour routeOverride="browser" />
+          </h1>
           <p className="text-muted-foreground text-sm">
             {t(
               "The browser your agents drive. Take over to solve a CAPTCHA, enter a code or sign in, then hand it back; the agent continues in the same tab.",
@@ -315,10 +319,12 @@ export default function SharedBrowserPage() {
             })}
           </span>
           {!status.operator && (
-            <Button size="sm" className="ml-auto h-7" disabled={busy} onClick={() => void control("take")}>
-              <HandIcon className="size-3.5" />
-              {t("Take over")}
-            </Button>
+            <div data-tour="tour-browser-session">
+              <Button size="sm" className="ml-auto h-7" disabled={busy} onClick={() => void control("take")}>
+                <HandIcon className="size-3.5" />
+                {t("Take over")}
+              </Button>
+            </div>
           )}
         </div>
       )}
