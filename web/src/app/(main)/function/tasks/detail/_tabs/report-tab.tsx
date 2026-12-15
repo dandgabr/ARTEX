@@ -25,7 +25,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
     let active = true;
     setLoading(true);
     api
-      .report(taskId)
+      .report(taskId, locale)
       .then((text) => {
         if (active) {
           setReport(text);
