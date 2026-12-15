@@ -44,7 +44,7 @@ func (d *DB) SkillGaps(ctx context.Context, limit int, includeResolved bool) ([]
 		       COUNT(*) FILTER (WHERE su.found)     AS hits,
 		       EXTRACT(EPOCH FROM MAX(su.ts))::bigint,
 		       COALESCE(MAX(su.miss_kind) FILTER (WHERE NOT su.found), 'absent'),
-		       (MAX(su.ts) FILTER (WHERE su.found) > MAX(su.ts) FILTER (WHERE NOT su.found)) AS resolved
+		       COALESCE((MAX(su.ts) FILTER (WHERE su.found) > MAX(su.ts) FILTER (WHERE NOT su.found)), false) AS resolved
 		FROM skill_usage su
 		LEFT JOIN tasks t ON t.id=su.task_id
 		GROUP BY 1,2,3

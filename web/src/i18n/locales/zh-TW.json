@@ -3125,5 +3125,8 @@
   "quoted text": "引用文字",
   "Unsaved changes — preview reflects the current buffer": "未儲存的變更 — 預覽反映目前緩衝區",
   "Nothing to preview yet": "暫無可預覽內容",
-  "code": "程式碼"
+  "code": "程式碼",
+  "Insert link": "插入連結",
+  "Page tour: what each field means": "頁面導覽：每個欄位的意義",
+  "Run the guided tour for this page": "執行本頁面的引導導覽"
 }

@@ -3125,5 +3125,8 @@
   "quoted text": "引用文本",
   "Unsaved changes — preview reflects the current buffer": "未保存的更改 — 预览反映当前缓冲区",
   "Nothing to preview yet": "暂无可预览内容",
-  "code": "代码"
+  "code": "代码",
+  "Insert link": "插入链接",
+  "Page tour: what each field means": "页面导览：每个字段的含义",
+  "Run the guided tour for this page": "运行本页面的引导导览"
 }

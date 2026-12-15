@@ -27,16 +27,18 @@ type SkillUsage struct {
 	// skill in the library), not_linked (exists but is not bound to the invoking
 	// agent) or near_miss (name close to an existing skill). Empty on hits.
 	MissKind string `json:"miss_kind,omitempty"`
+	// MissSuggestion carries the near-miss candidate skill name (near_miss rows).
+	MissSuggestion string `json:"miss_suggestion,omitempty"`
 }
 
 // InsertSkillUsage appends one ledger row. Best-effort: callers log and continue on
 // error (a lost metering row must never break a skill invocation).
 func (d *DB) InsertSkillUsage(u *SkillUsage) error {
 	_, err := d.Exec(`
-INSERT INTO skill_usage(skill, agent_key, task_id, exploration_id, intent_id, session_id, args_len, found, miss_kind)
-VALUES ($1, NULLIF($2,''), $3, $4, $5, NULLIF($6,''), $7, $8, $9)`,
+INSERT INTO skill_usage(skill, agent_key, task_id, exploration_id, intent_id, session_id, args_len, found, miss_kind, miss_suggestion)
+VALUES ($1, NULLIF($2,''), $3, $4, $5, NULLIF($6,''), $7, $8, $9, $10)`,
 		u.Skill, u.AgentKey, nullIfZero(u.TaskID), nullIfZero(u.ExplorationID),
-		nullIfZero(u.IntentID), u.SessionID, u.ArgsLen, u.Found, u.MissKind)
+		nullIfZero(u.IntentID), u.SessionID, u.ArgsLen, u.Found, u.MissKind, u.MissSuggestion)
 	return err
 }
 
@@ -112,7 +114,7 @@ SELECT skill,
        COALESCE(STRING_AGG(DISTINCT agent_key, ','), '') AS agents,
        MAX(ts) AS last_used,
        COALESCE(MAX(miss_kind) FILTER (WHERE NOT found), 'absent') AS kind,
-       (MAX(ts) FILTER (WHERE found) > MAX(ts) FILTER (WHERE NOT found)) AS resolved
+       COALESCE((MAX(ts) FILTER (WHERE found) > MAX(ts) FILTER (WHERE NOT found)), false) AS resolved
 FROM skill_usage
 WHERE NOT found
    OR (found AND EXISTS (

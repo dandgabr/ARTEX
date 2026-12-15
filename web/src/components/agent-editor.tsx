@@ -44,7 +44,16 @@ const TRAFFIC_TOOL_KEYS = new Set(["traffic_search", "traffic_get"]);
 // AgentEditor is the tabbed editor for one agent, used inside the agents-page
 // drawer (and reused full-page for deep links). Tabs: Config & Prompt / MCP / Skill /
 // Tools. Config + prompt save as before; visibility + tool bindings toggle live.
-export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?: () => void }) {
+export function AgentEditor({
+  agentKey,
+  onSaved,
+  highlightSkill,
+}: {
+  agentKey: string;
+  onSaved?: () => void;
+  /** Skill name to open the Skill tab on and highlight (deep-link from the gaps report). */
+  highlightSkill?: string | null;
+}) {
   const [state, dispatch] = React.useReducer(agentEditorReducer, initialAgentEditorState);
   const { detail, loaded, versions, variables, llmProfiles } = state.agent;
   const {
@@ -272,7 +281,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
   const isCustom = !!detail && !detail.agent?.builtin;
 
   return (
-    <Tabs defaultValue="prompt" className="flex min-h-0 flex-1 flex-col">
+    <Tabs defaultValue={highlightSkill ? "skill" : "prompt"} className="flex min-h-0 flex-1 flex-col">
       <TabsList className="mx-4 mt-2 w-fit">
         <TabsTrigger value="prompt">{t("Config & Prompt")}</TabsTrigger>
         <TabsTrigger value="wrapup">{t("Wrap-up Prompt")}</TabsTrigger>
@@ -771,7 +780,13 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
         <p className="text-muted-foreground mb-3 text-xs">{t("Check the Skills visible to this Agent.")}</p>
         <div className="grid gap-2">
           {skills.map((s) => (
-            <div key={s.name} className="flex items-center gap-2 rounded-md border p-2 text-sm">
+            <div
+              key={s.name}
+              className={cn(
+                "flex items-center gap-2 rounded-md border p-2 text-sm",
+                highlightSkill && s.name === highlightSkill && "border-primary bg-primary/5 ring-primary/30 ring-1",
+              )}
+            >
               <Checkbox
                 aria-label={s.name}
                 checked={skillVisible.includes(s.name)}

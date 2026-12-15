@@ -221,7 +221,7 @@ export function MarkdownEditor({ value, onChange, placeholder, className, footer
               variant="ghost"
               className="size-7"
               title="Ctrl+K"
-              aria-label={t("Link")}
+              aria-label={t("Insert link")}
               onClick={() => wrapSelection("[", "](https://example.com)", t("link text"))}
             >
               <LinkIcon aria-hidden="true" className="size-3.5" />

@@ -17,6 +17,7 @@ import { t } from "@/i18n";
 function AgentDetailInner() {
   const searchParams = useSearchParams();
   const key = searchParams.get("key") ?? "";
+  const highlightSkill = searchParams.get("skill");
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -32,7 +33,7 @@ function AgentDetailInner() {
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col rounded-lg border">
-        <AgentEditor agentKey={key} />
+        <AgentEditor agentKey={key} highlightSkill={highlightSkill} />
       </div>
     </div>
   );

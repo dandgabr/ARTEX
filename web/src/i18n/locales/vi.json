@@ -3125,5 +3125,8 @@
   "quoted text": "chữ trích dẫn",
   "Unsaved changes — preview reflects the current buffer": "Thay đổi chưa lưu — bản xem trước phản ánh bộ đệm hiện tại",
   "Nothing to preview yet": "Chưa có gì để xem trước",
-  "code": "mã"
+  "code": "mã",
+  "Insert link": "Chèn liên kết",
+  "Page tour: what each field means": "Tham quan trang: ý nghĩa từng trường",
+  "Run the guided tour for this page": "Chạy tham quan có hướng dẫn cho trang này"
 }

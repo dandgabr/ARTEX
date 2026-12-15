@@ -158,9 +158,12 @@ func (m *meteredSkill) library() []skill.Skill {
 	m.libOnce.Do(func() {
 		if m.skillDir == "" {
 			m.libErr = fmt.Errorf("no skill dir")
-			return
+		} else {
+			m.libReg, m.libErr = loadSkillsConfined(m.skillDir)
 		}
-		m.libReg, m.libErr = loadSkillsConfined(m.skillDir)
+		if m.libErr != nil {
+			log.Printf("[skillusage] library load failed; misses classify as absent: %v", m.libErr)
+		}
 	})
 	if m.libErr != nil || m.libReg == nil {
 		return nil
@@ -189,7 +192,7 @@ func (m *meteredSkill) writeRow(name, args string, found bool, kind, suggestion 
 	if len(name) > maxLedgerSkillName {
 		name = name[:maxLedgerSkillName]
 	}
-	if kind == missNear && suggestion != "" && len(suggestion) > maxLedgerSkillName {
+	if suggestion != "" && len(suggestion) > maxLedgerSkillName {
 		suggestion = suggestion[:maxLedgerSkillName]
 	}
 	row := &db.SkillUsage{
@@ -205,9 +208,9 @@ func (m *meteredSkill) writeRow(name, args string, found bool, kind, suggestion 
 	if !found {
 		row.MissKind = kind
 		if kind == missNear {
-			// Record the suggestion in the ledger key so the gaps report can offer
-			// the real skill without a second lookup.
-			row.Skill = name
+			// Record-time evidence: which existing skill the invented name most
+			// likely pointed at. The serve-time re-classifier covers legacy rows.
+			row.MissSuggestion = suggestion
 		}
 	}
 	if err := m.pg.InsertSkillUsage(row); err != nil {

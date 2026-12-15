@@ -129,8 +129,8 @@ const GAP_SECTIONS = [
 // values are the custom agent key; built-in keys (worker/planner/mainagent)
 // map to the agents page defaults.
 function openAgentBinding(agentKey: string, skillName: string) {
-  const params = new URLSearchParams({ agent: agentKey, skill: skillName });
-  window.location.href = `/system/agents?${params.toString()}`;
+  const params = new URLSearchParams({ key: agentKey, skill: skillName });
+  window.location.href = `/system/agents/detail?${params.toString()}`;
 }
 
 // ── Overview (empty-state) ──────────────────────────────────────────────────
@@ -835,12 +835,12 @@ export default function SkillsPage() {
                             <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
                               {t("{count} calls", { count: m.calls })}
                             </span>
-                            {section.kind === "not_linked" && (
+                            {section.kind === "not_linked" && m.agents.length > 0 && (
                               <Button
                                 size="sm"
                                 variant="outline"
                                 className="h-6 shrink-0 px-2 text-xs"
-                                onClick={() => openAgentBinding(m.agents[0] ?? "", m.skill)}
+                                onClick={() => openAgentBinding(m.agents[0], m.skill)}
                               >
                                 {t("Link to agent")}
                               </Button>

@@ -191,6 +191,13 @@ export async function translateMarkdownSectioned(
   for (let n = fences.length - 1; n >= 0; n--) {
     assembled = assembled.replace(`\u2b20F${n}\u2b21`, () => fences[n]);
   }
+  // Safety net: a model that mangled a placeholder would silently drop that
+  // code block (or leak the marker). If any placeholder survives, restore the
+  // original section text for the affected chunk.
+  const leftover = /\u2b20F\d+\u2b21/.exec(assembled);
+  if (leftover) {
+    return { state: "ready", text: frontmatter + body };
+  }
   return { state: "ready", text: frontmatter + assembled };
 }
 

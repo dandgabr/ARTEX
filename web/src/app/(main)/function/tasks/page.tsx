@@ -47,6 +47,7 @@ import { toast } from "sonner";
 
 import { AssetInterceptRulesEditor } from "@/components/asset-intercept-rules-editor";
 import { HelpPopover } from "@/components/help-popover";
+import { PageTour } from "@/components/page-tour";
 import { StatusBadge } from "@/components/status-badge";
 import { TablePagination } from "@/components/table-pagination";
 import { TaskLLMProfileChain } from "@/components/task-llm-profile-chain";
@@ -3321,7 +3322,10 @@ function CreateTaskSheet({
         className="w-full! max-w-none! gap-0 p-0 sm:w-[45vw]! sm:max-w-[45vw]!"
       >
         <SheetHeader className="border-b p-6">
-          <SheetTitle>{t("New task")}</SheetTitle>
+          <SheetTitle className="flex items-center gap-2">
+            {t("New task")}
+            <PageTour routeOverride="tasks.new" />
+          </SheetTitle>
           <SheetDescription>
             {t("Fill in the test target and goal; advanced parameters can be expanded as needed.")}
           </SheetDescription>
@@ -3352,7 +3356,7 @@ function CreateTaskSheet({
               }}
               portalContainer={sheetContentRef}
             />
-            <div className="grid gap-2">
+            <div className="grid gap-2" data-tour="tour-task-name">
               <Label htmlFor="name">{t("Name (optional)")}</Label>
               <Input
                 id="name"
@@ -3421,7 +3425,7 @@ function CreateTaskSheet({
                 </span>
               </div>
             </div>
-            <div className="grid gap-2">
+            <div className="grid gap-2" data-tour="tour-task-goal">
               <span className="inline-flex items-center gap-1">
                 <Label htmlFor="goal">{t("Goal")}</Label>
                 <HelpPopover field="task.goals" label={t("Goal")} />

@@ -3125,5 +3125,8 @@
   "quoted text": "alıntı metni",
   "Unsaved changes — preview reflects the current buffer": "Kaydedilmemiş değişiklikler — önizleme geçerli tamponu yansıtır",
   "Nothing to preview yet": "Önizlenecek bir şey yok",
-  "code": "kod"
+  "code": "kod",
+  "Insert link": "Bağlantı ekle",
+  "Page tour: what each field means": "Sayfa turu: her alanın anlamı",
+  "Run the guided tour for this page": "Bu sayfa için rehberli turu başlat"
 }

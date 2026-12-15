@@ -1271,7 +1271,7 @@
   "Light": "Claro",
   "Limit how many tasks can run simultaneously. Once the limit is reached, new tasks queue in creation order and start automatically as slots free up.": "Limite quantas tarefas podem ser executadas simultaneamente. Ao atingir o limite, novas tarefas entram na fila em ordem de criação e iniciam automaticamente conforme vagas são liberadas.",
   "Line {line}: {error}": "Linha {line}: {error}",
-  "Link": "Link",
+  "Link": "Vincular",
   "Link baseline, vulnerability proof, and supplementary verification requests.": "Vincule a linha de base, a prova da vulnerabilidade e solicitações de verificação complementares.",
   "Link to finding": "Vincular ao achado",
   "Link to vulnerability": "Vincular à vulnerabilidade",
@@ -3125,5 +3125,8 @@
   "quoted text": "texto citado",
   "Unsaved changes — preview reflects the current buffer": "Alterações não salvas — a visualização reflete o buffer atual",
   "Nothing to preview yet": "Nada para visualizar ainda",
-  "code": "código"
+  "code": "código",
+  "Insert link": "Inserir link",
+  "Page tour: what each field means": "Tour da página: o que cada campo significa",
+  "Run the guided tour for this page": "Executar o tour guiado desta página"
 }

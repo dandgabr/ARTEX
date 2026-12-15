@@ -3125,5 +3125,8 @@
   "quoted text": "texte cité",
   "Unsaved changes — preview reflects the current buffer": "Modifications non enregistrées — l'aperçu reflète le tampon actuel",
   "Nothing to preview yet": "Rien à prévisualiser pour le moment",
-  "code": "code"
+  "code": "code",
+  "Insert link": "Insérer un lien",
+  "Page tour: what each field means": "Visite de la page : la signification de chaque champ",
+  "Run the guided tour for this page": "Lancer la visite guidée de cette page"
 }
