@@ -3076,5 +3076,19 @@
   "Welcome and first access": "歡迎與初次存取",
   "Workspace and reports": "工作空間與報告",
   "Zoom": "放大",
-  "{count} matching topics": "{count} 個符合的主題"
+  "{count} matching topics": "{count} 個符合的主題",
+  "Scope of the task": "任務範圍",
+  "Domains, hosts and networks the agents are allowed to test. Only approved scope entries grant worker network egress; everything else is blocked. Define the narrowest scope that covers the engagement.": "允許代理測試的網域、主機與網路。僅核准的範圍項目允許 worker 出網；其餘一律阻斷。請定義涵蓋任務的最小範圍。",
+  "Final verifiable goals": "最終可驗證目標",
+  "Outcomes the agents must prove, one per line. Adding or editing a goal notifies the planner and can revive a finished task.": "代理必須證明的結果，每行一個。新增或編輯目標會通知規劃器，並可喚醒已完成的任務。",
+  "LLM profile": "LLM 設定",
+  "Provider, base URL, API key and model name. The active profile serves the planner and workers; fallback profiles take over automatically when the primary is unhealthy.": "提供商、基礎 URL、API 金鑰與模型名稱。活動設定為規劃器與 worker 服務；主設定不健康時備用設定自動接管。",
+  "Worker concurrency": "Worker 並行數",
+  "How many agents run in parallel. Applies to tasks started after the change. Each worker consumes LLM tokens; size it against your provider's rate limits.": "多少個代理並行執行。適用於變更後啟動的任務。每個 worker 消耗 LLM token；請按提供商的速率限制設定。",
+  "Interception rule": "攔截規則",
+  "Rewrites, delays or blocks matching traffic through the proxy. Rules apply to live task traffic and are audited.": "透過代理重寫、延遲或阻斷符合的流量。規則適用於進行中任務的流量並被稽核。",
+  "Notification channel": "通知頻道",
+  "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "任務事件投遞到何處（webhook、聊天橋接）。事件包括任務完成、請求審批與發現已確認。",
+  "Help about {field}": "關於{field}的說明",
+  "Open the documentation": "開啟文件"
 }

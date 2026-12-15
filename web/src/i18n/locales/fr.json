@@ -3076,5 +3076,19 @@
   "Welcome and first access": "Bienvenue et premier accès",
   "Workspace and reports": "Espace de travail et rapports",
   "Zoom": "Zoom",
-  "{count} matching topics": "{count} sujets correspondants"
+  "{count} matching topics": "{count} sujets correspondants",
+  "Scope of the task": "Périmètre de la tâche",
+  "Domains, hosts and networks the agents are allowed to test. Only approved scope entries grant worker network egress; everything else is blocked. Define the narrowest scope that covers the engagement.": "Domaines, hôtes et réseaux que les agents sont autorisés à tester. Seules les entrées de périmètre approuvées accordent la sortie réseau aux workers ; tout le reste est bloqué. Définissez le périmètre le plus étroit couvrant la mission.",
+  "Final verifiable goals": "Objectifs finaux vérifiables",
+  "Outcomes the agents must prove, one per line. Adding or editing a goal notifies the planner and can revive a finished task.": "Résultats que les agents doivent prouver, un par ligne. Ajouter ou modifier un objectif notifie le planificateur et peut raviver une tâche terminée.",
+  "LLM profile": "Profil LLM",
+  "Provider, base URL, API key and model name. The active profile serves the planner and workers; fallback profiles take over automatically when the primary is unhealthy.": "Fournisseur, URL de base, clé API et nom du modèle. Le profil actif sert le planificateur et les workers ; les profils de secours prennent le relais automatiquement quand le principal est en mauvais état.",
+  "Worker concurrency": "Concurrence des workers",
+  "How many agents run in parallel. Applies to tasks started after the change. Each worker consumes LLM tokens; size it against your provider's rate limits.": "Combien d'agents s'exécutent en parallèle. S'applique aux tâches démarrées après la modification. Chaque worker consomme des tokens LLM ; dimensionnez selon les limites de votre fournisseur.",
+  "Interception rule": "Règle d'interception",
+  "Rewrites, delays or blocks matching traffic through the proxy. Rules apply to live task traffic and are audited.": "Réécrit, retarde ou bloque le trafic correspondant via le proxy. Les règles s'appliquent au trafic des tâches en cours et sont auditées.",
+  "Notification channel": "Canal de notification",
+  "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "Là où les événements de tâche sont livrés (webhook, pont de chat). Événements : tâche terminée, approbation demandée, constat confirmé.",
+  "Help about {field}": "Aide sur {field}",
+  "Open the documentation": "Ouvrir la documentation"
 }

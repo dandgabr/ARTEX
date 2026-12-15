@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { HelpPopover } from "@/components/help-popover";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -894,6 +895,7 @@ export default function SystemSettingsPage() {
             <CardTitle className="flex items-center gap-2 text-base">
               <CpuIcon className="size-4" />
               {t("Work concurrency · worker agent count")}
+              <HelpPopover field="settings.worker-concurrency" label={t("Work concurrency · worker agent count")} />
             </CardTitle>
             <CardDescription>
               {rich(
