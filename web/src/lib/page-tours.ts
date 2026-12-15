@@ -34,6 +34,30 @@ export const PAGE_TOURS: Record<string, PageTourStep[]> = {
   ],
   "system.llm": [{ anchor: "tour-llm-profile", helpEntry: "llm.profile" }],
   "system.settings": [{ anchor: "tour-llm-concurrency", helpEntry: "settings.worker-concurrency" }],
+  "tasks.detail": [
+    { anchor: "tour-tasksd-overview", helpEntry: "tasks.detail.overview" },
+    { anchor: "tour-tasksd-lineage", helpEntry: "tasks.detail.graph" },
+    { anchor: "tour-tasksd-actions", helpEntry: "tasks.detail.lifecycle" },
+  ],
+  findings: [
+    { anchor: "tour-findings-views", helpEntry: "findings.views" },
+    { anchor: "tour-findings-severity", helpEntry: "concepts.severity" },
+    { anchor: "tour-findings-triage", helpEntry: "concepts.disposition" },
+  ],
+  "findings.detail": [
+    { anchor: "tour-fd-digest", helpEntry: "findings.detail.digest" },
+    { anchor: "tour-fd-retest", helpEntry: "findings.detail.retest" },
+    { anchor: "tour-fd-traffic", helpEntry: "findings.detail.traffic" },
+  ],
+  assets: [
+    { anchor: "tour-assets-dsl", helpEntry: "assets.dsl" },
+    { anchor: "tour-assets-kinds", helpEntry: "assets.kinds" },
+  ],
+  sync: [
+    { anchor: "tour-sync-source", helpEntry: "sync.source" },
+    { anchor: "tour-sync-scope", helpEntry: "sync.scope" },
+    { anchor: "tour-sync-run", helpEntry: "sync.run" },
+  ],
 };
 
 // tourForRoute resolves a route (dotted key, or pathname like /system/settings)

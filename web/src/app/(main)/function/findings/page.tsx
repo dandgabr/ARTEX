@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 
 import { FindingRetestDialog } from "@/components/finding-retest-dialog";
+import { PageTour } from "@/components/page-tour";
 import { StatusBadge } from "@/components/status-badge";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
@@ -865,7 +866,9 @@ export default function FindingsPage() {
           </div>
         ) : (
           <>
-            <FindingsTable items={flat.items} selectAllLabel={t("Select all on this page")} {...rowProps} />
+            <div data-tour="tour-findings-triage" className="min-w-0">
+              <FindingsTable items={flat.items} selectAllLabel={t("Select all on this page")} {...rowProps} />
+            </div>
             <TablePagination
               page={flatPage}
               pageSize={flatPageSize}
@@ -886,7 +889,10 @@ export default function FindingsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Findings")}</h1>
+          <h1 className="flex items-center gap-2 font-semibold text-xl tracking-tight">
+            {t("Findings")}
+            <PageTour routeOverride="findings" />
+          </h1>
           <p className="text-muted-foreground text-sm">{t("Cross-task vulnerability overview")}</p>
         </div>
         <Tabs
@@ -898,7 +904,9 @@ export default function FindingsPage() {
           }}
         >
           <TabsList>
-            <TabsTrigger value="flat">{t("All findings")}</TabsTrigger>
+            <TabsTrigger value="flat" data-tour="tour-findings-views">
+              {t("All findings")}
+            </TabsTrigger>
             <TabsTrigger value="grouped">{t("By task")}</TabsTrigger>
             <TabsTrigger value="asset">{t("By asset")}</TabsTrigger>
           </TabsList>
@@ -936,30 +944,32 @@ export default function FindingsPage() {
             </InputGroupAddon>
           </InputGroup>
 
-          <ToggleGroup
-            type="single"
-            value={severity}
-            onValueChange={(value) =>
-              value && dispatch({ type: "filterChanged", patch: { severity: value as "all" | Severity } })
-            }
-            variant="outline"
-            size="sm"
-            spacing={0}
-          >
-            {(
-              [
-                ["all", t("All")],
-                ["critical", t("Critical")],
-                ["high", t("High")],
-                ["medium", t("Medium")],
-                ["low", t("Low")],
-              ] as const
-            ).map(([val, label]) => (
-              <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} severity", { label })}>
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <div data-tour="tour-findings-severity" className="contents">
+            <ToggleGroup
+              type="single"
+              value={severity}
+              onValueChange={(value) =>
+                value && dispatch({ type: "filterChanged", patch: { severity: value as "all" | Severity } })
+              }
+              variant="outline"
+              size="sm"
+              spacing={0}
+            >
+              {(
+                [
+                  ["all", t("All")],
+                  ["critical", t("Critical")],
+                  ["high", t("High")],
+                  ["medium", t("Medium")],
+                  ["low", t("Low")],
+                ] as const
+              ).map(([val, label]) => (
+                <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} severity", { label })}>
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
 
           <Select
             value={status}
@@ -1073,7 +1083,7 @@ export default function FindingsPage() {
           <div className="ml-auto flex items-center gap-3">
             {selectedIds.size > 0 && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground text-xs tabular-nums">
                   {t("{count} selected", { count: selectedIds.size })}
                 </span>
                 <Select
@@ -1149,7 +1159,7 @@ export default function FindingsPage() {
               </CardContent>
             </Card>
             <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
+              <div className="flex min-w-0 flex-wrap items-center gap-1 text-muted-foreground text-sm">
                 <button
                   type="button"
                   className={cn("hover:text-foreground", assetScope === null && "font-medium text-foreground")}
@@ -1232,11 +1242,11 @@ export default function FindingsPage() {
                           return (
                             <span key={level} className="inline-flex items-center gap-1">
                               <StatusBadge domain="severity" value={level} dot />
-                              <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                              <span className="text-muted-foreground text-xs tabular-nums">{count}</span>
                             </span>
                           );
                         })}
-                        <span className="text-xs tabular-nums text-muted-foreground">
+                        <span className="text-muted-foreground text-xs tabular-nums">
                           {formatShortDateTime(group.last_found_at, { seconds: false })}
                         </span>
                         {group.task_id !== null && (
@@ -1281,7 +1291,7 @@ export default function FindingsPage() {
             })}
             {groups.length === 0 && (
               <Card>
-                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                <CardContent className="py-12 text-center text-muted-foreground text-sm">
                   {t("No matching findings.")}
                 </CardContent>
               </Card>
@@ -1392,7 +1402,7 @@ export default function FindingsPage() {
 
           <div className="flex flex-col gap-5 py-1">
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export scope")}</span>
+              <span className="text-muted-foreground text-xs">{t("Export scope")}</span>
               <RadioGroup
                 value={exportDialog.scope}
                 onValueChange={(v) => dispatch({ type: "exportDialogChanged", patch: { scope: v as ExportScope } })}
@@ -1415,7 +1425,7 @@ export default function FindingsPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export format")}</span>
+              <span className="text-muted-foreground text-xs">{t("Export format")}</span>
               <RadioGroup
                 value={exportDialog.format}
                 onValueChange={(v) => dispatch({ type: "exportDialogChanged", patch: { format: v as ExportFormat } })}

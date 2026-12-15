@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 
 import { AssetDslSearch } from "@/components/asset-dsl-search";
+import { PageTour } from "@/components/page-tour";
 import { ScopeTextEditor } from "@/components/scope-text-editor";
 import {
   AlertDialog,
@@ -280,7 +281,10 @@ export default function AssetsPage() {
     <div className="flex h-[calc(100vh-6rem)] min-h-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Assets")}</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            {t("Assets")}
+            <PageTour routeOverride="assets" />
+          </h1>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
           <span className="whitespace-nowrap text-sm text-muted-foreground tabular-nums">
@@ -313,7 +317,7 @@ export default function AssetsPage() {
         className="flex min-h-0 flex-1 flex-col gap-4"
       >
         <div className="overflow-x-auto overflow-y-hidden">
-          <TabsList variant="default">
+          <TabsList variant="default" data-tour="tour-assets-kinds">
             {TABS.map((t) => (
               <TabsTrigger key={t.key} value={t.key}>
                 <t.icon className="size-3.5" />
@@ -396,7 +400,9 @@ export default function AssetsPage() {
 
         {/* Root domains */}
         <TabsContent value="root_domain" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
-          {searchBox}
+          <div data-tour="tour-assets-dsl" className="min-w-0">
+            {searchBox}
+          </div>
           <AssetCard
             cols={["", "Domain", "ICP filing", "Company", ""]}
             loaded={loaded}

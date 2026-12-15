@@ -19,10 +19,10 @@ function loadHelpDocs() {
   return exports;
 }
 
-test("26 topics across 8 categories with unique ids and valid metadata", () => {
+test("27 topics across 8 categories with unique ids and valid metadata", () => {
   const { HELP_CATEGORIES, HELP_TOPICS } = loadHelpDocs();
   assert.equal(HELP_CATEGORIES.length, 8);
-  assert.equal(HELP_TOPICS.length, 26);
+  assert.equal(HELP_TOPICS.length, 27);
 
   const categoryIds = new Set(HELP_CATEGORIES.map((c) => c.id));
   const topicIds = new Set();

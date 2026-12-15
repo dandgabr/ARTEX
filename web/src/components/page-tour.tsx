@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { t } from "@/i18n";
 import { PAGE_TOURS, startPageTour, tourForRoute } from "@/lib/page-tours";
+import { cn } from "@/lib/utils";
 
 // PageTour is the discreet per-page guided tour: a ghost "?" in the page
 // header that runs the steps defined for the current route. Steps may reuse
@@ -19,7 +20,7 @@ import { PAGE_TOURS, startPageTour, tourForRoute } from "@/lib/page-tours";
 // Fail-open: a route without a tour, or a step whose anchor/registry entry is
 // missing, renders nothing (or silently skips) — never an empty overlay.
 
-export function PageTour({ routeOverride }: { routeOverride?: string }) {
+export function PageTour({ routeOverride, variant = "page" }: { routeOverride?: string; variant?: "page" | "sheet" }) {
   const pathname = usePathname() ?? "";
   const route = routeOverride ?? normalizeRoute(pathname);
   const steps = tourForRoute(route);
@@ -33,7 +34,7 @@ export function PageTour({ routeOverride }: { routeOverride?: string }) {
           type="button"
           variant="ghost"
           size="icon"
-          className="size-7 text-muted-foreground hover:text-foreground"
+          className={cn("text-muted-foreground hover:text-foreground size-7", variant === "sheet" && "ml-1")}
           aria-label={label}
           onClick={() => {
             const segs = route.replace(/^\//, "").split("/").filter(Boolean);

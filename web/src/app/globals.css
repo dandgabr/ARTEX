@@ -590,3 +590,29 @@ html {
     }
   }
 }
+
+/* ── Page tour (driver.js) preset: design-system popover + reduced motion ── */
+.artex-page-tour.driver-popover {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px -6px oklch(0 0 0 / 25%);
+  padding: 12px 14px;
+  max-width: 320px;
+}
+.artex-page-tour.driver-popover .driver-popover-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.artex-page-tour.driver-popover .driver-popover-description {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .driver-popover,
+  .driver-overlay {
+    transition: none !important;
+    animation: none !important;
+  }
+}

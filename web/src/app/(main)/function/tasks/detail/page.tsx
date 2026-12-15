@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { DreamerSettings } from "@/components/dreamer-settings";
+import { PageTour } from "@/components/page-tour";
 import { StatusBadge } from "@/components/status-badge";
 import { TaskLLMProfileChain } from "@/components/task-llm-profile-chain";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -553,10 +554,17 @@ function TaskDetailInner() {
         <p className="truncate text-xs text-muted-foreground">{task.goal}</p>
         <ScopeApprovalBanner key={id} taskId={id} />
         {/* Tabs */}
-        <div className="no-scrollbar min-w-0 overflow-x-auto">
-          <TabsList variant="default" className="min-w-max">
+        <div className="no-scrollbar flex min-w-0 items-center overflow-x-auto">
+          <span data-tour="tour-tasksd-actions" className="inline-flex">
+            <PageTour routeOverride="tasks.detail" />
+          </span>
+          <TabsList variant="default" className="min-w-max" data-tour="tour-tasksd-overview">
             {TABS.map((tabItem) => (
-              <TabsTrigger key={tabItem.value} value={tabItem.value}>
+              <TabsTrigger
+                key={tabItem.value}
+                value={tabItem.value}
+                data-tour={tabItem.value === "graph" ? "tour-tasksd-lineage" : undefined}
+              >
                 {tabItem.label}
                 {tabItem.value === "intercept" && interceptPendingCount > 0 && (
                   <>

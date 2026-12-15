@@ -58,6 +58,11 @@ test("every PAGE_TOURS anchor exists in the source tree (data-tour)", () => {
   const { PAGE_TOURS } = loadModule("src/lib/page-tours.ts");
   const anchorFiles = [
     "src/app/(main)/function/tasks/page.tsx",
+    "src/app/(main)/function/tasks/detail/page.tsx",
+    "src/app/(main)/function/findings/page.tsx",
+    "src/app/(main)/function/findings/detail/page.tsx",
+    "src/app/(main)/function/assets/page.tsx",
+    "src/app/(main)/function/sync/page.tsx",
     "src/app/(main)/system/llm/page.tsx",
     "src/app/(main)/system/settings/page.tsx",
   ];

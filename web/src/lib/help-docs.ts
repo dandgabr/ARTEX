@@ -222,6 +222,17 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     actionLabelKey: "Open Workspace",
     relatedIds: ["findings", "tasks", "logs-settings"],
   },
+  {
+    id: "asset-sync",
+    categoryId: "engagements",
+    kind: "how-to",
+    titleKey: "Asset sync",
+    summaryKey: "Import assets from an external inventory over MCP and keep the engagement list up to date",
+    keywords: ["asset sync", "inventory", "mcp", "import", "external", "credentials"],
+    actionHref: "/function/sync",
+    actionLabelKey: "Open Asset Sync",
+    relatedIds: ["assets", "workspace-reports", "logs-settings"],
+  },
 
   // 4. Evidence
   {
