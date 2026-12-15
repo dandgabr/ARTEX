@@ -29,7 +29,7 @@ type reportStrings struct {
 	CoverageGaps   string
 	Completeness   string
 	LedgerEntries  string
-	OpenGaps        string
+	OpenGaps       string
 	MoreGaps       string
 }
 
@@ -50,7 +50,7 @@ var reportEN = reportStrings{
 	CoverageGaps:   "Coverage gaps",
 	Completeness:   "Completeness",
 	LedgerEntries:  "Ledger entries",
-	OpenGaps:        "open gaps",
+	OpenGaps:       "open gaps",
 	MoreGaps:       "and %d more (see the coverage API)",
 }
 
@@ -71,7 +71,7 @@ var reportPTBR = reportStrings{
 	CoverageGaps:   "Lacunas de cobertura",
 	Completeness:   "Completude",
 	LedgerEntries:  "Entradas do registro",
-	OpenGaps:        "lacunas abertas",
+	OpenGaps:       "lacunas abertas",
 	MoreGaps:       "e mais %d (veja a API de cobertura)",
 }
 

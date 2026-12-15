@@ -139,7 +139,7 @@ func TestTranslateLRUEviction(t *testing.T) {
 	c := newTranslateCache(2)
 	c.put("a", "1")
 	c.put("b", "2")
-	c.get("a") // a becomes MRU
+	c.get("a")      // a becomes MRU
 	c.put("c", "3") // evicts b
 	if _, ok := c.get("b"); ok {
 		t.Fatal("b should have been evicted")
