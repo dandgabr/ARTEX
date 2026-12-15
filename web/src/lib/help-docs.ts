@@ -557,3 +557,13 @@ export function extractHeadings(markdown: string): HelpHeading[] {
   }
   return headings;
 }
+
+// EN_SHA_MARKER matches the CI drift marker check-help-docs.mjs requires at the
+// end of every non-English doc. It is a build/CI artifact, not content: the
+// viewer strips it post-fetch so it never reaches the page. The checker itself
+// reads the files from disk and keeps enforcing the marker.
+const EN_SHA_MARKER = /^<!--\s*en-sha:[^\n>]*-->\s*$/m;
+
+export function stripEnShaMarker(text: string): string {
+  return text.replace(EN_SHA_MARKER, "").trimEnd();
+}

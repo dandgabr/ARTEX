@@ -3102,5 +3102,11 @@
   "LLM configuration": "Configuration LLM",
   "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Profils de modèle pour le planificateur et les workers. Un profil sain est requis avant l'exécution des tâches.",
   "Localized documentation for every screen — and this tour again whenever you want.": "Documentation localisée pour chaque écran — et cette visite guidée à nouveau quand vous voulez.",
-  "{{current}} of {{total}}": "{{current}} sur {{total}}"
+  "{{current}} of {{total}}": "{{current}} sur {{total}}",
+  "Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.": "Écarts d'invocation : ce que les agents ont demandé sans l'obtenir. Trié par nombre d'invocations.",
+  "Exist in the library, not linked to the agent": "Existent dans la bibliothèque, non liés à l'agent",
+  "Likely typos of an existing skill": "Probables coquilles d'une compétence existante",
+  "Do not exist in the library": "N'existent pas dans la bibliothèque",
+  "Did you mean {name}?": "Vouliez-vous dire {name} ?",
+  "Link to agent": "Lier à l'agent"
 }

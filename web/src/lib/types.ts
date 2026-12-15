@@ -1454,12 +1454,20 @@ export interface SkillCall {
   args_len: number;
 }
 
-// MissingSkill is a skill that was named but does not exist — the "wanted but missing" gap.
+// MissingSkill is a skill the agent named that did not resolve — the "wanted but
+// missing" gap, classified at record time.
+// kind: absent (no such skill in the library), not_linked (exists but is not
+// bound to the invoking agent) or near_miss (name close to a real skill).
+// resolved: a later successful invocation of the same name exists — the gap was
+// fixed; the server excludes resolved rows unless the audit view asks for them.
 export interface MissingSkill {
   skill: string;
   calls: number;
   agents: string[];
   last_used?: string;
+  kind?: "absent" | "not_linked" | "near_miss";
+  suggestion?: string;
+  resolved?: boolean;
 }
 
 // ---- Tools (built-in tool catalog) ----

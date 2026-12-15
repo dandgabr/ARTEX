@@ -3102,5 +3102,11 @@
   "LLM configuration": "LLM yapılandırması",
   "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Planlayıcı ve worker'lar için model profilleri. Görevler çalışmadan önce sağlıklı bir profil gerekir.",
   "Localized documentation for every screen — and this tour again whenever you want.": "Her ekran için yerelleştirilmiş belgelendirme — ve bu turu istediğiniz zaman tekrar.",
-  "{{current}} of {{total}}": "{{current}}/{{total}}"
+  "{{current}} of {{total}}": "{{current}}/{{total}}",
+  "Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.": "Çağrı boşlukları: ajanların isteyip de alamadığı şeyler. Çağrı sayısına göre sıralı.",
+  "Exist in the library, not linked to the agent": "Kütüphanede mevcut, ajana bağlı değil",
+  "Likely typos of an existing skill": "Mevcut bir yeteneğin olası yazım hataları",
+  "Do not exist in the library": "Kütüphanede mevcut değil",
+  "Did you mean {name}?": "{name} mi demek istediniz?",
+  "Link to agent": "Ajana bağla"
 }

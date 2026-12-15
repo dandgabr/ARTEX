@@ -3102,5 +3102,11 @@
   "LLM configuration": "LLM 設定",
   "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "規劃器與 worker 的模型設定。任務執行前需要健康的設定。",
   "Localized documentation for every screen — and this tour again whenever you want.": "每個介面的在地化文件——以及隨時可重新開始的導覽。",
-  "{{current}} of {{total}}": "第 {{current}} 項，共 {{total}} 項"
+  "{{current}} of {{total}}": "第 {{current}} 項，共 {{total}} 項",
+  "Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.": "呼叫缺口：代理請求但未能獲得的內容。按呼叫次數排序。",
+  "Exist in the library, not linked to the agent": "庫中存在，但未繫結到代理",
+  "Likely typos of an existing skill": "可能是現有技能的拼字錯誤",
+  "Do not exist in the library": "庫中不存在",
+  "Did you mean {name}?": "您是想說 {name} 嗎？",
+  "Link to agent": "繫結到代理"
 }

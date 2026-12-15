@@ -8,7 +8,10 @@
 import type { Locale } from "@/i18n";
 import { apiFetch } from "@/lib/api-fetch";
 
-const CACHE_KEY = "artex.translations";
+// v2 cache contract: v1 cached flat-format translations (the server used to
+// send whitespace-collapsed text to the model). v2 sends the raw text and
+// preserves structure; entries are not compatible across versions.
+const CACHE_KEY = "artex.translations.v2";
 const CACHE_LIMIT = 200;
 
 export interface TranslationResult {
@@ -126,7 +129,16 @@ export interface SectionedTranslationResult {
 }
 
 const SECTION_SPLIT = /\n(?=## )/;
+const FRONTMATTER = /^---\n[\s\S]*?\n---\n/;
 
+// translateMarkdownSectioned translates a markdown document while preserving
+// everything that must not be translated:
+//   - YAML frontmatter (SKILL.md) is kept verbatim;
+//   - fenced code blocks are extracted, NOT sent to the model, and re-inserted
+//     by index on reassembly (fewer tokens, code stays intouched, and a "## "
+//     inside a fence can never break the split).
+// Sections and chunks translate best-effort: unavailable sections keep their
+// original text.
 export async function translateMarkdownSectioned(
   markdown: string,
   locale: Locale,
@@ -135,9 +147,21 @@ export async function translateMarkdownSectioned(
   if (locale === "en" || !markdown.trim()) {
     return { state: "ready", text: null };
   }
-  // Sub-split overlong sections on paragraph breaks so no call exceeds the
-  // 16 KiB bound (the endpoint rejects bigger bodies).
-  const segments = markdown.split(SECTION_SPLIT);
+  let body = markdown;
+  let frontmatter = "";
+  const fm = FRONTMATTER.exec(body);
+  if (fm) {
+    frontmatter = fm[0];
+    body = body.slice(fm[0].length);
+  }
+  // Extract fenced blocks; placeholders keep positional reassembly stable.
+  const fences: string[] = [];
+  body = body.replace(/^([ \t]*```[\s\S]*?```[ \t]*)$/gm, (block) => {
+    fences.push(block);
+    return `\u2b20F${fences.length - 1}\u2b21`;
+  });
+
+  const segments = body.split(SECTION_SPLIT);
   const chunkLists = segments.map((segment) => splitWithinLimit(segment, 15_500));
   const chunks = chunkLists.flat();
   let done = 0;
@@ -153,19 +177,21 @@ export async function translateMarkdownSectioned(
     done++;
     onProgress?.(done, chunks.length);
   }
-  // Fully unavailable → surface the failure so the UI keeps the original view
-  // instead of a mark-up that equals the original.
   if (unavailable === chunks.length) {
     return { state: "unavailable", text: null };
   }
-  // Reassemble: walk the chunk lists per original section.
   const out: string[] = [];
   let i = 0;
   for (const list of chunkLists) {
     out.push(translated.slice(i, i + list.length).join("\n\n"));
     i += list.length;
   }
-  return { state: "ready", text: out.join("") };
+  // Re-insert fences by index.
+  let assembled = out.join("");
+  for (let n = fences.length - 1; n >= 0; n--) {
+    assembled = assembled.replace(`\u2b20F${n}\u2b21`, () => fences[n]);
+  }
+  return { state: "ready", text: frontmatter + assembled };
 }
 
 // splitWithinLimit breaks text into chunks under limit at paragraph breaks

@@ -3102,5 +3102,11 @@
   "LLM configuration": "Cấu hình LLM",
   "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Hồ sơ mô hình cho planner và worker. Cần một hồ sơ hoạt động tốt trước khi nhiệm vụ chạy.",
   "Localized documentation for every screen — and this tour again whenever you want.": "Tài liệu bản địa hóa cho mọi màn hình — và tham quan lại bất cứ lúc nào.",
-  "{{current}} of {{total}}": "{{current}}/{{total}}"
+  "{{current}} of {{total}}": "{{current}}/{{total}}",
+  "Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.": "Khoảng trống gọi: những gì agent yêu cầu nhưng không nhận được. Sắp xếp theo số lần gọi.",
+  "Exist in the library, not linked to the agent": "Có trong thư viện, chưa gắn với agent",
+  "Likely typos of an existing skill": "Có thể là lỗi chính tả của kỹ năng hiện có",
+  "Do not exist in the library": "Không tồn tại trong thư viện",
+  "Did you mean {name}?": "Bạn có ý là {name}?",
+  "Link to agent": "Gắn với agent"
 }

@@ -115,6 +115,23 @@ function sortNodes(nodes: TreeNode[]): void {
   }
 }
 
+// Gap sections render in severity order: not_linked is actionable now (link the
+// skill), near_miss suggests the real name, absent needs authoring.
+const GAP_SECTIONS = [
+  { kind: "not_linked", title: "Exist in the library, not linked to the agent" },
+  { kind: "near_miss", title: "Likely typos of an existing skill" },
+  { kind: "absent", title: "Do not exist in the library" },
+] as const;
+
+// openAgentBinding deep-links the agent binding editor with the agent key and
+// the skill name preselected — one click from a gap row to the fix. agent_key
+// values are the custom agent key; built-in keys (worker/planner/mainagent)
+// map to the agents page defaults.
+function openAgentBinding(agentKey: string, skillName: string) {
+  const params = new URLSearchParams({ agent: agentKey, skill: skillName });
+  window.location.href = `/system/agents?${params.toString()}`;
+}
+
 // ── Overview (empty-state) ──────────────────────────────────────────────────
 // Shown when nothing is selected: a library-wide snapshot from data already loaded
 // (the skill list carries per-skill usage; missing is fetched alongside). No extra
@@ -792,24 +809,47 @@ export default function SkillsPage() {
                 {t("{count} missed calls", { count: missing.length })}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80">
+            <PopoverContent align="end" className="w-96">
               <p className="mb-2 text-muted-foreground text-xs">
-                {t("Skills agents invoke by name that do not exist in the library. Sorted by invocation count.")}
+                {t("Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.")}
               </p>
-              <div className="space-y-1">
-                {missing.map((m) => (
-                  <div key={m.skill} className="flex items-center gap-2 text-sm">
-                    <code className="min-w-0 flex-1 truncate font-mono text-xs" title={m.skill}>
-                      {m.skill}
-                    </code>
-                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-                      {t("{count} calls", { count: m.calls })}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground text-xs">
-                      {formatShortDateTime(m.last_used, { seconds: false, empty: t("Never called") })}
-                    </span>
-                  </div>
-                ))}
+              <div className="max-h-[50vh] space-y-3 overflow-y-auto">
+                {GAP_SECTIONS.map((section) => {
+                  const rows = missing.filter((m) => (m.kind ?? "absent") === section.kind);
+                  if (rows.length === 0) return null;
+                  return (
+                    <div key={section.kind}>
+                      <p className="text-foreground mb-1 text-xs font-medium">{t(section.title)}</p>
+                      <div className="space-y-1.5">
+                        {rows.map((m) => (
+                          <div key={m.skill} className="flex items-center gap-2 text-sm">
+                            <code className="min-w-0 flex-1 truncate font-mono text-xs" title={m.skill}>
+                              {m.skill}
+                            </code>
+                            {m.kind === "near_miss" && m.suggestion && (
+                              <Badge variant="outline" className="max-w-40 truncate text-[10px]">
+                                {t("Did you mean {name}?", { name: m.suggestion })}
+                              </Badge>
+                            )}
+                            <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                              {t("{count} calls", { count: m.calls })}
+                            </span>
+                            {section.kind === "not_linked" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-6 shrink-0 px-2 text-xs"
+                                onClick={() => openAgentBinding(m.agents[0] ?? "", m.skill)}
+                              >
+                                {t("Link to agent")}
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </PopoverContent>
           </Popover>

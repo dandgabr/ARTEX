@@ -19,6 +19,7 @@ type msgTextProvider struct {
 	lastReq llm.CompletionRequest
 	fail    bool
 	stop    string
+	text    string
 }
 
 func (p *msgTextProvider) Stream(ctx context.Context, req llm.CompletionRequest) iter.Seq2[llm.StreamEvent, error] {
@@ -31,7 +32,11 @@ func (p *msgTextProvider) Complete(ctx context.Context, req llm.CompletionReques
 	if p.fail {
 		return llm.Message{}, "end_turn", llm.Usage{}, errors.New("provider down")
 	}
-	return llm.UserText("tradução fixa"), p.stop, llm.Usage{}, nil
+	text := p.text
+	if text == "" {
+		text = "tradução fixa"
+	}
+	return llm.UserText(text), p.stop, llm.Usage{}, nil
 }
 
 func translateTestServer(t *testing.T, prov llm.Provider) *Server {
@@ -146,6 +151,17 @@ func TestTranslateLRUEviction(t *testing.T) {
 	}
 	if _, ok := c.get("a"); !ok {
 		t.Fatal("a should have survived")
+	}
+}
+
+func TestTranslateStructureMismatchRejected(t *testing.T) {
+	// Source with a heading and a list; the fake provider returns flat prose —
+	// the structural check must reject it instead of caching the flattening.
+	prov := &msgTextProvider{stop: "end_turn", text: "tradução achatada"}
+	s := translateTestServer(t, prov)
+	src := "## Title\n\n- one\n- two\n- three"
+	if _, _, err := s.translateText(context.Background(), src, "pt-BR"); err == nil || !strings.Contains(err.Error(), "structure") {
+		t.Fatalf("want structure error, got %v", err)
 	}
 }
 
