@@ -2972,6 +2972,7 @@
   "Translation unavailable — showing the original": "Không dịch được — hiển thị bản gốc",
   "Reading translation (agents keep reading the English file)": "Bản dịch để đọc (agent vẫn đọc tệp tiếng Anh)",
   "Translate this skill": "Dịch kỹ năng này",
+  "Localized Markdown copied": "Đã sao chép Markdown bản địa hóa",
   "API-managed HTTP rewrite rules and operator-only tamper hooks for live request/response mutation": "Quy tắc viết lại HTTP quản lý qua API và tamper hook chỉ dành cho người vận hành để biến đổi yêu cầu/phản hồi trực tiếp",
   "Agents and Dreamer": "Agent và Dreamer",
   "Assets and sync": "Tài sản và đồng bộ",

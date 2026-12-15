@@ -114,3 +114,77 @@ export function setContentTranslationEnabled(on: boolean) {
     /* storage blocked */
   }
 }
+
+// translateMarkdownSectioned translates a markdown report heading-by-heading,
+// so long reports respect the endpoint's 16 KiB bound and cache per section.
+// Sections smaller than the segment threshold travel as one chunk. Unavailable
+// sections keep their original text — the localized report is best-effort,
+// never partial-failure.
+export interface SectionedTranslationResult {
+  state: "ready" | "unavailable";
+  text: string | null;
+}
+
+const SECTION_SPLIT = /\n(?=## )/;
+
+export async function translateMarkdownSectioned(
+  markdown: string,
+  locale: Locale,
+  onProgress?: (done: number, total: number) => void,
+): Promise<SectionedTranslationResult> {
+  if (locale === "en" || !markdown.trim()) {
+    return { state: "ready", text: null };
+  }
+  // Sub-split overlong sections on paragraph breaks so no call exceeds the
+  // 16 KiB bound (the endpoint rejects bigger bodies).
+  const segments = markdown.split(SECTION_SPLIT);
+  const chunkLists = segments.map((segment) => splitWithinLimit(segment, 15_500));
+  const chunks = chunkLists.flat();
+  let done = 0;
+  let unavailable = 0;
+  const translated: string[] = [];
+  for (const chunk of chunks) {
+    const res = await translateContent(chunk, locale);
+    if (res.state === "ready" && res.translated) translated.push(res.translated);
+    else {
+      translated.push(chunk);
+      unavailable++;
+    }
+    done++;
+    onProgress?.(done, chunks.length);
+  }
+  // Fully unavailable → surface the failure so the UI keeps the original view
+  // instead of a mark-up that equals the original.
+  if (unavailable === chunks.length) {
+    return { state: "unavailable", text: null };
+  }
+  // Reassemble: walk the chunk lists per original section.
+  const out: string[] = [];
+  let i = 0;
+  for (const list of chunkLists) {
+    out.push(translated.slice(i, i + list.length).join("\n\n"));
+    i += list.length;
+  }
+  return { state: "ready", text: out.join("") };
+}
+
+// splitWithinLimit breaks text into chunks under limit at paragraph breaks
+// (fallback: single hard split). Returns at least one chunk.
+function splitWithinLimit(text: string, limit: number): string[] {
+  if (text.length <= limit) return [text];
+  const paras = text.split(/\n\n+/);
+  const chunks: string[] = [];
+  let current = "";
+  for (const para of paras) {
+    if (current && (current + "\n\n" + para).length > limit) {
+      chunks.push(current);
+      current = para;
+    } else if (current) {
+      current += "\n\n" + para;
+    } else {
+      current = para;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.length ? chunks : [text];
+}

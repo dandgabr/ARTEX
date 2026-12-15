@@ -10,12 +10,14 @@ import {
   FolderIcon,
   FolderOpenIcon,
   FolderPlusIcon,
+  LanguagesIcon,
   PlusIcon,
   Trash2Icon,
   UploadIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Markdown } from "@/components/markdown";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,9 +38,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { t } from "@/i18n";
+import { locale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import { formatShortDateTime } from "@/lib/format";
+import { translateMarkdownSectioned } from "@/lib/translate";
 import type { MissingSkill, SkillItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -149,7 +152,7 @@ function SkillsOverview({
   if (skills.length === 0) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           {t('No skills yet — click "Create" or "Upload archive" on the left to get started')}
         </p>
       </div>
@@ -174,7 +177,7 @@ function SkillsOverview({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
-        <h2 className="text-base font-semibold">{t("Skill library overview")}</h2>
+        <h2 className="font-semibold text-base">{t("Skill library overview")}</h2>
         <p className="text-muted-foreground text-sm">
           {t(
             "Select a skill on the left to view details and call history, or get a quick picture of overall usage here.",
@@ -186,18 +189,18 @@ function SkillsOverview({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg border p-3">
-            <p className="text-2xl font-semibold tabular-nums">{s.value}</p>
-            <p className="text-xs font-medium">{s.label}</p>
-            {s.hint && <p className="text-muted-foreground mt-0.5 text-[11px]">{s.hint}</p>}
+            <p className="font-semibold text-2xl tabular-nums">{s.value}</p>
+            <p className="font-medium text-xs">{s.label}</p>
+            {s.hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{s.hint}</p>}
           </div>
         ))}
       </div>
 
       {/* call ranking */}
       <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">{t("Call ranking")}</Label>
+        <Label className="text-muted-foreground text-xs">{t("Call ranking")}</Label>
         {agg.ranked.length === 0 ? (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-xs">
+          <p className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-xs">
             {t("No skill call records yet.")}
           </p>
         ) : (
@@ -218,7 +221,7 @@ function SkillsOverview({
                     style={{ width: `${agg.topCalls > 0 ? (s.calls / agg.topCalls) * 100 : 0}%` }}
                   />
                 </span>
-                <span className="w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                <span className="w-16 shrink-0 text-right text-muted-foreground text-xs tabular-nums">
                   {t("{count} calls", { count: s.calls })}
                 </span>
               </button>
@@ -230,7 +233,7 @@ function SkillsOverview({
       <div className="grid gap-6 sm:grid-cols-2">
         {/* recent calls */}
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">{t("Recent calls")}</Label>
+          <Label className="text-muted-foreground text-xs">{t("Recent calls")}</Label>
           {agg.recent.length === 0 ? (
             <p className="text-muted-foreground text-xs">{t("No records yet.")}</p>
           ) : (
@@ -245,7 +248,7 @@ function SkillsOverview({
                   <span className="min-w-0 flex-1 truncate font-mono text-xs" title={s.name}>
                     {s.name}
                   </span>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
                     {formatShortDateTime(s.last_used, { seconds: false, empty: t("Never called") })}
                   </span>
                 </button>
@@ -256,7 +259,7 @@ function SkillsOverview({
 
         {/* unused (candidates for cleanup / exposure) */}
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">
+          <Label className="text-muted-foreground text-xs">
             {t("Unused skills")}
             {agg.neverUsed.length > 0 && <span className="ml-1 font-normal"> ({agg.neverUsed.length})</span>}
           </Label>
@@ -268,7 +271,7 @@ function SkillsOverview({
                 <button key={s.name} type="button" onClick={() => onSelect(s.name)} title={s.name}>
                   <Badge
                     variant="outline"
-                    className="max-w-[12rem] cursor-pointer truncate font-mono text-xs font-normal hover:bg-muted"
+                    className="max-w-[12rem] cursor-pointer truncate font-mono font-normal text-xs hover:bg-muted"
                   >
                     {s.name}
                   </Badge>
@@ -291,6 +294,19 @@ export default function SkillsPage() {
 
   // file editor
   const { content: fileContent, loading: fileLoading, dirty } = editor;
+  // Read-translation panel for the open file. The editor content is NEVER
+  // rewritten: the translation renders below it as a reading copy, and the
+  // agents keep reading the on-disk English file.
+  const [skillTranslation, setSkillTranslation] = React.useState<{
+    state: "idle" | "loading" | "ready" | "failed";
+    text: string | null;
+  }>({ state: "idle", text: null });
+  const [_editorContent, setEditorContent] = React.useState("");
+  React.useEffect(() => {
+    setEditorContent(fileContent);
+    setSkillTranslation({ state: "idle", text: null });
+  }, [fileContent]);
+
   const saving = requests.saveFile.pending;
 
   // inline create — using a ref to avoid stale closure in onBlur
@@ -424,6 +440,14 @@ export default function SkillsPage() {
   }, [selected]);
 
   // ── Inline create ─────────────────────────────────────────────────────────
+  async function translateSkillFile() {
+    if (!fileContent.trim()) return;
+    setSkillTranslation({ state: "loading", text: null });
+    const res = await translateMarkdownSectioned(fileContent, locale);
+    if (res.state === "ready" && res.text) setSkillTranslation({ state: "ready", text: res.text });
+    else setSkillTranslation({ state: "failed", text: null });
+  }
+
   function startCreate(skill: string, inDir: string, kind: "file" | "dir") {
     cancelRef.current = false;
     dispatch({ type: "inlineCreateStarted", skill, inDir, kind });
@@ -754,7 +778,7 @@ export default function SkillsPage() {
     <div data-content-padding="false" className="flex flex-1 flex-col overflow-hidden">
       <div className="flex items-center gap-3 border-b px-4 py-2.5 lg:px-6">
         <div className="flex flex-col gap-0.5">
-          <h1 className="text-sm font-semibold leading-tight">{t("Skill")}</h1>
+          <h1 className="font-semibold text-sm leading-tight">{t("Skill")}</h1>
           <p className="text-muted-foreground text-xs">
             {t("Skill library · agentskills.io spec · visibility granted per agent")}
           </p>
@@ -769,7 +793,7 @@ export default function SkillsPage() {
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80">
-              <p className="mb-2 text-xs text-muted-foreground">
+              <p className="mb-2 text-muted-foreground text-xs">
                 {t("Skills agents invoke by name that do not exist in the library. Sorted by invocation count.")}
               </p>
               <div className="space-y-1">
@@ -778,10 +802,10 @@ export default function SkillsPage() {
                     <code className="min-w-0 flex-1 truncate font-mono text-xs" title={m.skill}>
                       {m.skill}
                     </code>
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
                       {t("{count} calls", { count: m.calls })}
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-muted-foreground text-xs">
                       {formatShortDateTime(m.last_used, { seconds: false, empty: t("Never called") })}
                     </span>
                   </div>
@@ -826,7 +850,7 @@ export default function SkillsPage() {
           {/* Radix viewport wraps children in a display:table div that grows with
               content — force it to block so long names truncate instead of
               widening the rows past the sidebar. */}
-          <ScrollArea className="flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
+          <ScrollArea className="[&>[data-slot=scroll-area-viewport]>div]:!block flex-1">
             <div className="p-1">
               {skills.map((s) => {
                 const isOpen = expanded.has(s.name);
@@ -868,7 +892,7 @@ export default function SkillsPage() {
                       </span>
                       {s.calls > 0 && (
                         <span
-                          className="shrink-0 rounded bg-muted px-1 text-[10px] tabular-nums text-muted-foreground"
+                          className="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground tabular-nums"
                           title={t("Called {count} times · last {time}", {
                             count: s.calls,
                             time: formatShortDateTime(s.last_used, { seconds: false, empty: t("Never called") }),
@@ -934,7 +958,7 @@ export default function SkillsPage() {
               })}
 
               {skills.length === 0 && (
-                <p className="p-3 text-xs text-muted-foreground">
+                <p className="p-3 text-muted-foreground text-xs">
                   {t('No skills yet — click "Create" to get started')}
                 </p>
               )}
@@ -955,18 +979,18 @@ export default function SkillsPage() {
           {selected && selected.path === null && selectedSkill && (
             <div className="max-w-5xl space-y-5">
               <div>
-                <h2 className="font-mono text-base font-semibold">{selectedSkill.name}</h2>
+                <h2 className="font-mono font-semibold text-base">{selectedSkill.name}</h2>
                 {selectedSkill.description && (
-                  <p className="mt-1 text-sm text-muted-foreground">{selectedSkill.description}</p>
+                  <p className="mt-1 text-muted-foreground text-sm">{selectedSkill.description}</p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-2">
                   {selectedSkill.license && (
-                    <Badge variant="outline" className="text-xs font-normal">
+                    <Badge variant="outline" className="font-normal text-xs">
                       {t("License: {license}", { license: selectedSkill.license })}
                     </Badge>
                   )}
                   {selectedSkill.compatibility && (
-                    <Badge variant="secondary" className="text-xs font-normal">
+                    <Badge variant="secondary" className="font-normal text-xs">
                       {selectedSkill.compatibility}
                     </Badge>
                   )}
@@ -979,19 +1003,19 @@ export default function SkillsPage() {
               <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
                 {/* ── right: call stats ── */}
                 <div className="space-y-2 lg:w-80 lg:shrink-0">
-                  <Label className="text-xs text-muted-foreground">{t("Call stats")}</Label>
+                  <Label className="text-muted-foreground text-xs">{t("Call stats")}</Label>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-md border p-2">
-                      <p className="text-lg font-semibold tabular-nums">{selectedSkill.calls}</p>
-                      <p className="text-xs text-muted-foreground">{t("Total calls")}</p>
+                      <p className="font-semibold text-lg tabular-nums">{selectedSkill.calls}</p>
+                      <p className="text-muted-foreground text-xs">{t("Total calls")}</p>
                     </div>
                     <div className="rounded-md border p-2">
-                      <p className="text-lg font-semibold tabular-nums">{selectedSkill.tasks}</p>
-                      <p className="text-xs text-muted-foreground">{t("Tasks covered")}</p>
+                      <p className="font-semibold text-lg tabular-nums">{selectedSkill.tasks}</p>
+                      <p className="text-muted-foreground text-xs">{t("Tasks covered")}</p>
                     </div>
                     <div className="rounded-md border p-2">
                       <p
-                        className="truncate text-sm font-medium"
+                        className="truncate font-medium text-sm"
                         title={formatShortDateTime(selectedSkill.last_used, {
                           seconds: false,
                           empty: t("Never called"),
@@ -999,24 +1023,24 @@ export default function SkillsPage() {
                       >
                         {formatShortDateTime(selectedSkill.last_used, { seconds: false, empty: t("Never called") })}
                       </p>
-                      <p className="text-xs text-muted-foreground">{t("Last called")}</p>
+                      <p className="text-muted-foreground text-xs">{t("Last called")}</p>
                     </div>
                   </div>
                   {selectedSkill.usage_agents.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-xs text-muted-foreground">{t("Called by:")}</span>
+                      <span className="text-muted-foreground text-xs">{t("Called by:")}</span>
                       {selectedSkill.usage_agents.map((k) => (
-                        <Badge key={k} variant="secondary" className="text-xs font-normal">
+                        <Badge key={k} variant="secondary" className="font-normal text-xs">
                           {k}
                         </Badge>
                       ))}
                     </div>
                   )}
                   {usageLoading ? (
-                    <p className="text-xs text-muted-foreground">{t("Loading call details…")}</p>
+                    <p className="text-muted-foreground text-xs">{t("Loading call details…")}</p>
                   ) : usageCalls.length > 0 ? (
                     <div className="rounded-md border">
-                      <div className="border-b px-2 py-1 text-xs text-muted-foreground">
+                      <div className="border-b px-2 py-1 text-muted-foreground text-xs">
                         {t("Last {count} calls", { count: usageCalls.length })}
                       </div>
                       <div className="max-h-56 overflow-y-auto">
@@ -1025,7 +1049,7 @@ export default function SkillsPage() {
                             key={`${c.ts}-${i}`}
                             className="flex items-center gap-2 border-b px-2 py-1 text-xs last:border-b-0"
                           >
-                            <span className="tabular-nums text-muted-foreground">
+                            <span className="text-muted-foreground tabular-nums">
                               {formatShortDateTime(c.ts, { seconds: false, empty: t("Never called") })}
                             </span>
                             <Badge variant="outline" className="font-normal">
@@ -1043,14 +1067,14 @@ export default function SkillsPage() {
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground">{t("No call records yet.")}</p>
+                    <p className="text-muted-foreground text-xs">{t("No call records yet.")}</p>
                   )}
                 </div>
 
                 {/* ── left: linked MCP + visibility ── */}
                 <div className="space-y-5 lg:min-w-0 lg:flex-1">
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label className="text-muted-foreground text-xs">
                       {t("Linked MCP")}
                       <span className="ml-1 font-normal">
                         {" "}
@@ -1058,7 +1082,7 @@ export default function SkillsPage() {
                       </span>
                     </Label>
                     {mcpOptions.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground text-xs">
                         {t('No MCP servers yet; add one on the "MCP" page.')}
                       </p>
                     ) : (
@@ -1078,7 +1102,7 @@ export default function SkillsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">{t("Visibility (granted per agent)")}</Label>
+                    <Label className="text-muted-foreground text-xs">{t("Visibility (granted per agent)")}</Label>
                     <div className="space-y-2">
                       {agents.map((a) => (
                         <div key={a.key} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -1090,7 +1114,7 @@ export default function SkillsPage() {
                           {a.name}
                         </div>
                       ))}
-                      {agents.length === 0 && <span className="text-xs text-muted-foreground">{t("(no agents)")}</span>}
+                      {agents.length === 0 && <span className="text-muted-foreground text-xs">{t("(no agents)")}</span>}
                     </div>
                   </div>
                 </div>
@@ -1100,22 +1124,47 @@ export default function SkillsPage() {
 
           {selected && selected.path !== null && (
             <div className="flex h-full flex-col gap-2">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs">
                 <span className="font-medium text-foreground">{selected.skill}</span>
                 <span>/</span>
                 <span className="font-mono">{selected.path}</span>
-                <Button size="sm" className="ml-auto" onClick={saveFile} disabled={!dirty || saving}>
+                {selected.path.endsWith(".md") && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="ml-auto"
+                    onClick={translateSkillFile}
+                    disabled={skillTranslation.state === "loading"}
+                  >
+                    <LanguagesIcon aria-hidden="true" className="size-3.5" />
+                    {skillTranslation.state === "loading" ? t("Loading…") : t("Translate this skill")}
+                  </Button>
+                )}
+                <Button size="sm" onClick={saveFile} disabled={!dirty || saving}>
                   {saving ? t("Saving…") : t("Save")}
                 </Button>
               </div>
               {fileLoading ? (
-                <p className="text-xs text-muted-foreground">{t("Loading…")}</p>
+                <p className="text-muted-foreground text-xs">{t("Loading…")}</p>
               ) : (
                 <Textarea
                   className="flex-1 resize-none font-mono text-xs"
                   value={fileContent}
                   onChange={(e) => dispatch({ type: "fileEdited", content: e.target.value })}
                 />
+              )}
+              {skillTranslation.state === "ready" && skillTranslation.text && (
+                <div className="rounded-md border bg-muted/20 p-3">
+                  <p className="mb-2 text-[11px] text-muted-foreground">
+                    {t("Reading translation (agents keep reading the English file)")}
+                  </p>
+                  <div className="max-h-[40vh] overflow-auto text-sm leading-relaxed [&_h2]:mt-3 [&_h2]:font-semibold [&_p]:my-1.5">
+                    <Markdown text={skillTranslation.text} />
+                  </div>
+                </div>
+              )}
+              {skillTranslation.state === "failed" && (
+                <p className="text-muted-foreground text-xs">{t("Translation unavailable — showing the original")}</p>
               )}
             </div>
           )}
@@ -1173,7 +1222,7 @@ export default function SkillsPage() {
               <TabsTrigger value="mcp">
                 {t("Linked MCP")}
                 {newMcps.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none text-primary-foreground">
+                  <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground leading-none">
                     {newMcps.length}
                   </span>
                 )}
@@ -1181,7 +1230,7 @@ export default function SkillsPage() {
               <TabsTrigger value="visibility">
                 {t("Visibility")}
                 {newVisibility.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none text-primary-foreground">
+                  <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground leading-none">
                     {newVisibility.length}
                   </span>
                 )}
@@ -1191,7 +1240,7 @@ export default function SkillsPage() {
             {/* basics */}
             <TabsContent
               value="basic"
-              className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-4 data-[state=inactive]:hidden"
+              className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4 data-[state=inactive]:hidden"
             >
               <div className="grid gap-1.5">
                 <Label htmlFor="sk-name">
@@ -1247,7 +1296,7 @@ export default function SkillsPage() {
               <div className="flex min-h-0 flex-1 flex-col gap-1.5">
                 <Label htmlFor="sk-inst">
                   {t("Body")}{" "}
-                  <span className="text-muted-foreground text-xs font-normal">
+                  <span className="font-normal text-muted-foreground text-xs">
                     {t("(skeleton generated automatically when empty)")}
                   </span>
                 </Label>
@@ -1264,12 +1313,12 @@ export default function SkillsPage() {
             </TabsContent>
 
             {/* linked MCP */}
-            <TabsContent value="mcp" className="overflow-y-auto px-4 pb-4 pt-4 data-[state=inactive]:hidden">
-              <p className="mb-3 text-xs text-muted-foreground">
+            <TabsContent value="mcp" className="overflow-y-auto px-4 pt-4 pb-4 data-[state=inactive]:hidden">
+              <p className="mb-3 text-muted-foreground text-xs">
                 {t("The selected MCP's tools are disclosed and unlocked only when the skill loads.")}
               </p>
               {mcpOptions.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('No MCP servers yet; add one on the "MCP" page.')}</p>
+                <p className="text-muted-foreground text-xs">{t('No MCP servers yet; add one on the "MCP" page.')}</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {mcpOptions.map((m) => (
@@ -1287,12 +1336,12 @@ export default function SkillsPage() {
             </TabsContent>
 
             {/* visibility */}
-            <TabsContent value="visibility" className="overflow-y-auto px-4 pb-4 pt-4 data-[state=inactive]:hidden">
-              <p className="mb-3 text-xs text-muted-foreground">
+            <TabsContent value="visibility" className="overflow-y-auto px-4 pt-4 pb-4 data-[state=inactive]:hidden">
+              <p className="mb-3 text-muted-foreground text-xs">
                 {t("The selected agents will see this skill once it is created.")}
               </p>
               {agents.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t("(no agents)")}</p>
+                <p className="text-muted-foreground text-xs">{t("(no agents)")}</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {agents.map((a) => (

@@ -2972,6 +2972,7 @@
   "Translation unavailable — showing the original": "Traduction indisponible — affichage de l'original",
   "Reading translation (agents keep reading the English file)": "Traduction de lecture (les agents continuent de lire le fichier anglais)",
   "Translate this skill": "Traduire cette compétence",
+  "Localized Markdown copied": "Markdown localisé copié",
   "API-managed HTTP rewrite rules and operator-only tamper hooks for live request/response mutation": "Règles de réécriture HTTP gérées par API et hooks de falsification réservés à l'opérateur pour la mutation en direct des requêtes/réponses",
   "Agents and Dreamer": "Agents et Dreamer",
   "Assets and sync": "Actifs et synchronisation",

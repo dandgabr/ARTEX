@@ -2972,6 +2972,7 @@
   "Translation unavailable — showing the original": "翻译不可用 — 显示原文",
   "Reading translation (agents keep reading the English file)": "阅读翻译（代理仍读取英文文件）",
   "Translate this skill": "翻译此技能",
+  "Localized Markdown copied": "已复制本地化 Markdown",
   "API-managed HTTP rewrite rules and operator-only tamper hooks for live request/response mutation": "通过 API 管理的 HTTP 改写规则与仅限操作员使用的篡改钩子，用于实时修改请求与响应",
   "Agents and Dreamer": "智能体与 Dreamer",
   "Assets and sync": "资产与同步",

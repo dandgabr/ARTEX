@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { CopyButton } from "@/components/copy-button";
 import { FindingRetestPanel } from "@/components/finding-retest-panel";
 import { FindingTrafficPanel } from "@/components/finding-traffic-panel";
+import { LocalizedContent } from "@/components/localized-content";
 import { Markdown } from "@/components/markdown";
 import { ScrollToEndArea } from "@/components/scroll-to-bottom-button";
 import { StatusBadge } from "@/components/status-badge";
@@ -23,7 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryState } from "@/hooks/use-query-state";
-import { intlLocale, t } from "@/i18n";
+import { intlLocale, locale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import { findingReturnHref } from "@/lib/navigation";
 import { statusMeta } from "@/lib/status";
@@ -199,7 +200,11 @@ function FindingDetailInner() {
                   <CardTitle className="text-sm">{t("Digest")}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{finding.summary || t("(no digest)")}</p>
+                  {finding.summary ? (
+                    <LocalizedContent text={finding.summary} locale={locale} prose />
+                  ) : (
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{t("(no digest)")}</p>
+                  )}
                 </CardContent>
               </Card>
               <FindingRetestPanel key={id} findingId={id} readOnly={finding.inherited} onCompleted={load} />
