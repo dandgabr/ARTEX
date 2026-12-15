@@ -50,4 +50,23 @@ description: "Verify broken object-level and function-level authorization on RES
 - **Silme** — Bir beceriyi kaldırmak onu kütüphaneden hemen siler; devam eden oturumlar bağlamlarına hâlihazırda yüklenmiş içeriği korur.
 - **Onay korumaları** — Turbo modunda bile bir ajan tarafından başlatılan kalıcı beceri değişiklikleri yine açık operatör onayı gerektirir. Ayrıntılar için [Yakalama Kuralları](/help?topic=interception-rules) sayfasına bakın.
 
-<!-- en-sha: 87eae213 -->
+## Çağrı boşluklarını düzeltme
+
+Bir ajan çözemediği bir yeteneği çağırdığında, Yetenek sayfası boşluğu çağrı anında yapılan sınıflandırmayla gösterir:
+
+- **Kütüphanede mevcut, ajana bağlı değil** — *Ajana bağla* düğmesi, yetenek vurgulanmış şekilde ajanın Yetenek sekmesini açar; bağlayın, sonraki çağrı başarılı olur.
+- **Mevcut bir yeteneğin olası yazım hataları** — rapor gerçek adı önerir; ajan bir kez onunla yeniden denemeye yönlendirilir.
+- **Kütüphanede mevcut değil** — yazın veya tek seferlikse satırı silin.
+
+Aynı yeteneğin aynı ajan tarafından yapılan sonraki başarılı bir çağrı, boşluğu açık listeden kaldırır. Düzeltilmiş satırları görmek için boşluk akışında `?resolved=1` kullanın (veya denetim görünümünü açın).
+
+## Markdown düzenleyicide yetenek düzenleme
+
+Yetenek dosyası düzenleyicisinin **Düzenle / Bölünmüş / Önizleme** modları vardır: ham monospace düzenleme, yan yana önizleme (geniş ekranlar) ve render edilmiş önizleme. Araç çubuğu seçimi sarar (kalın, italik, başlık, listeler, alıntı, kod, bağlantı) ve `Ctrl+B / Ctrl+I / Ctrl+K` metin alanında çalışır; `Ctrl+Shift+P` modları dolaşır. Kaydedilmemiş değişiklikler Önizlemede belirtilir. Düzenleyicinin altındaki isteğe bağlı çeviri paneli yalnızca okuma kopyasıdır — ajanlar diskteki dosyayı okumaya devam eder.
+
+## Rehberli turlar
+
+Her büyük sayfanın başlığında ana alanları açıklayan kısa bir rehberli tur başlatan ayrıksı bir `?` bulunur (görev oluşturma, LLM profilleri, worker eşzamanlılığı). Çapası olmayan sayfalar Yardım Merkezi konularına düşer.
+
+
+<!-- en-sha: 87d2f823 -->

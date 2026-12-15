@@ -68,4 +68,4 @@ O editor de arquivos de habilidade tem os modos **Editar / Dividido / Visualizar
 
 Cada página principal tem um `?` discreto no cabeçalho que roda um tour curto explicando os campos principais (criação de tarefa, perfis de LLM, concorrência de workers). Páginas sem âncoras caem no tópico correspondente da Central de Ajuda.
 
-<!-- en-sha: 87eae213 -->
+<!-- en-sha: 87d2f823 -->
