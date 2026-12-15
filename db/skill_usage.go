@@ -23,16 +23,22 @@ type SkillUsage struct {
 	SessionID     string `json:"session_id"`     // chat conversation id; empty for task runs
 	ArgsLen       int    `json:"args_len"`
 	Found         bool   `json:"found"` // false = the model named a skill that does not exist
+	// MissKind classifies a found=false row at record time: absent (no such
+	// skill in the library), not_linked (exists but is not bound to the invoking
+	// agent) or near_miss (name close to an existing skill). Empty on hits.
+	MissKind string `json:"miss_kind,omitempty"`
+	// MissSuggestion carries the near-miss candidate skill name (near_miss rows).
+	MissSuggestion string `json:"miss_suggestion,omitempty"`
 }
 
 // InsertSkillUsage appends one ledger row. Best-effort: callers log and continue on
 // error (a lost metering row must never break a skill invocation).
 func (d *DB) InsertSkillUsage(u *SkillUsage) error {
 	_, err := d.Exec(`
-INSERT INTO skill_usage(skill, agent_key, task_id, exploration_id, intent_id, session_id, args_len, found)
-VALUES ($1, NULLIF($2,''), $3, $4, $5, NULLIF($6,''), $7, $8)`,
+INSERT INTO skill_usage(skill, agent_key, task_id, exploration_id, intent_id, session_id, args_len, found, miss_kind, miss_suggestion)
+VALUES ($1, NULLIF($2,''), $3, $4, $5, NULLIF($6,''), $7, $8, $9, $10)`,
 		u.Skill, u.AgentKey, nullIfZero(u.TaskID), nullIfZero(u.ExplorationID),
-		nullIfZero(u.IntentID), u.SessionID, u.ArgsLen, u.Found)
+		nullIfZero(u.IntentID), u.SessionID, u.ArgsLen, u.Found, u.MissKind, u.MissSuggestion)
 	return err
 }
 
@@ -50,6 +56,19 @@ type SkillStat struct {
 	Tasks    int        `json:"tasks"`     // distinct tasks that loaded it (chat runs excluded)
 	Agents   []string   `json:"agents"`    // agent keys that loaded it, most-used first
 	LastUsed *time.Time `json:"last_used"` // nil when never called
+}
+
+// MissingSkillStat is one missing-skill aggregate for the gaps popover: kind
+// and suggestion ride on the row when they were classified at record time
+// (legacy rows say absent and the server re-classifies against the library).
+type MissingSkillStat struct {
+	Skill      string     `json:"skill"`
+	Calls      int        `json:"calls"`
+	Agents     []string   `json:"agents"`
+	LastUsed   *time.Time `json:"last_used"`
+	Kind       string     `json:"kind"`
+	Suggestion string     `json:"suggestion,omitempty"`
+	Resolved   bool       `json:"resolved"`
 }
 
 // SkillStats aggregates the whole ledger grouped by skill, most-used first. Skills
@@ -81,26 +100,52 @@ ORDER BY COUNT(*) DESC, skill`)
 // MissingSkillStats returns the skill names agents asked for that do not exist,
 // most-requested first — the "wished it existed" gap list. Names come from the model
 // so they are shown as-is (already length-capped at insert time).
-func (d *DB) MissingSkillStats(limit int) ([]SkillStat, error) {
+// MissingSkillStats aggregates miss rows into the gaps popover list. A gap is
+// resolved when the same (skill) name has a successful invocation after its
+// last miss — the linking/creation fixed it; those are excluded unless the
+// caller opts in (audit view).
+func (d *DB) MissingSkillStats(limit int, includeResolved bool) ([]MissingSkillStat, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 20
 	}
-	out, err := queryList(d, scanSkillStat, `
-SELECT skill, COUNT(*) AS calls, 0 AS tasks,
+	rows, err := d.Query(`
+SELECT skill,
+       COUNT(*) FILTER (WHERE NOT found) AS misses,
        COALESCE(STRING_AGG(DISTINCT agent_key, ','), '') AS agents,
-       MAX(ts) AS last_used
+       MAX(ts) AS last_used,
+       COALESCE(MAX(miss_kind) FILTER (WHERE NOT found), 'absent') AS kind,
+       COALESCE((MAX(ts) FILTER (WHERE found) > MAX(ts) FILTER (WHERE NOT found)), false) AS resolved
 FROM skill_usage
 WHERE NOT found
+   OR (found AND EXISTS (
+        SELECT 1 FROM skill_usage miss
+        WHERE miss.skill = skill_usage.skill AND NOT miss.found
+          AND miss.agent_key IS NOT DISTINCT FROM skill_usage.agent_key))
 GROUP BY skill
+HAVING COUNT(*) FILTER (WHERE NOT found) > 0
 ORDER BY COUNT(*) DESC, skill`)
 	if err != nil {
 		return nil, err
 	}
-	archived, err := d.archivedTaskAggregates()
-	if err != nil {
+	defer rows.Close()
+	out := []MissingSkillStat{}
+	for rows.Next() {
+		var m MissingSkillStat
+		var agents string
+		var lastUsed sql.NullTime
+		if err := rows.Scan(&m.Skill, &m.Calls, &agents, &lastUsed, &m.Kind, &m.Resolved); err != nil {
+			return nil, err
+		}
+		m.Agents = splitAgentKeys(agents)
+		m.LastUsed = nullTimePtr(lastUsed)
+		if m.Resolved && !includeResolved {
+			continue
+		}
+		out = append(out, m)
+	}
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	out = mergeArchivedSkillStats(out, archived, true)
 	if len(out) > limit {
 		out = out[:limit]
 	}
@@ -116,7 +161,9 @@ type SkillCall struct {
 	ArgsLen   int       `json:"args_len"`
 }
 
-// RecentSkillCalls returns the most recent invocations of one skill, newest first.
+// SkillStats aggregates the whole ledger grouped by skill, most-used first. Skills
+// that were never invoked are absent — callers merge against the skill list on disk.
+
 func (d *DB) RecentSkillCalls(skill string, limit int) ([]SkillCall, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50

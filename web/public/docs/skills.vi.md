@@ -50,4 +50,23 @@ description: "Verify broken object-level and function-level authorization on RES
 - **Xóa** — Xóa một skill sẽ gỡ nó khỏi thư viện ngay lập tức; các phiên đang chạy vẫn giữ nội dung đã nạp vào ngữ cảnh.
 - **Rào chắn phê duyệt** — Ngay cả ở chế độ Turbo, các thay đổi bền vững đối với skill do agent khởi tạo vẫn yêu cầu phê duyệt tường minh từ người vận hành. Xem [Quy tắc chặn](/help?topic=interception-rules) để biết chi tiết.
 
-<!-- en-sha: 87eae213 -->
+## Khắc phục khoảng trống gọi
+
+Khi một agent gọi một kỹ năng mà nó không giải quyết được, trang Kỹ năng hiển thị khoảng trống với phân loại thực hiện tại thời điểm gọi:
+
+- **Có trong thư viện, chưa gắn với agent** — nút *Gắn với agent* mở tab Kỹ năng của agent với kỹ năng được tô sáng; gắn vào và lần gọi tiếp theo thành công.
+- **Có thể là lỗi chính tả của kỹ năng hiện có** — báo cáo gợi ý tên thật; agent được hướng dẫn thử lại một lần với nó.
+- **Không tồn tại trong thư viện** — hãy viết nó hoặc bỏ qua dòng nếu là một lần thôi.
+
+Khoảng trống biến mất khỏi danh sách mở khi một lần gọi sau cùng kỹ năng đó bởi cùng agent thành công. Dùng `?resolved=1` trên luồng khoảng trống (hoặc mở khung kiểm toán) để xem các dòng đã sửa.
+
+## Chỉnh sửa kỹ năng trong trình soạn Markdown
+
+Trình soạn tệp kỹ năng có các chế độ **Chỉnh sửa / Chia / Xem trước**: chỉnh sửa văn bản thô monospace, xem trước song song (màn hình rộng) và bản xem trước đã kết xuất. Thanh công cụ bao quanh vùng chọn (đậm, nghiêng, tiêu đề, danh sách, trích dẫn, mã, liên kết) và `Ctrl+B / Ctrl+I / Ctrl+K` hoạt động trong vùng văn bản; `Ctrl+Shift+P` chuyển đổi các chế độ. Thay đổi chưa lưu được đánh dấu trong Xem trước. Bảng dịch tùy chọn dưới trình soạn chỉ là bản đọc — agent vẫn đọc tệp trên đĩa.
+
+## Tham quan có hướng dẫn
+
+Mỗi trang chính có một `?` kín đáo trong tiêu đề chạy tham quan ngắn giải thích các trường chính (tạo nhiệm vụ, hồ sơ LLM, số worker song song). Trang không có neo sẽ rơi về chủ đề Trung tâm trợ giúp tương ứng.
+
+
+<!-- en-sha: 87d2f823 -->

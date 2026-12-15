@@ -1260,11 +1260,32 @@ func (s *Server) fsMissingSkills(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	missing, err := pg.MissingSkillStats(limit)
+	// Legacy rows say absent; re-classify against the live library before
+	// serving so "does not exist" never covers an existing-but-unlinked skill.
+	includeResolved := r.URL.Query().Get("resolved") == "1"
+	missing, err := pg.MissingSkillStats(limit, includeResolved)
 	if err != nil {
 		slog.Error("[skills] failed to read missing stats", "err", err)
 		writeErr(w, 500, "failed to load missing skills")
 		return
+	}
+	var lib *skill.Registry
+	if s.skillDir != "" {
+		lib, _ = loadSkillsConfined(s.skillDir)
+	}
+	for i := range missing {
+		m := &missing[i]
+		if m.Kind != "absent" || lib == nil {
+			continue
+		}
+		if skillExists(lib, m.Skill) {
+			m.Kind = "not_linked"
+			continue
+		}
+		if best, score := closestSkill(lib, m.Skill); score >= nearMissThreshold {
+			m.Kind = "near_miss"
+			m.Suggestion = best
+		}
 	}
 	writeJSON(w, 200, map[string]any{"missing": missing})
 }

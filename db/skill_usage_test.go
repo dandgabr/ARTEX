@@ -69,7 +69,7 @@ func TestSkillUsageLedger(t *testing.T) {
 		t.Error("last_used must be set")
 	}
 
-	miss, err := d.MissingSkillStats(10)
+	miss, err := d.MissingSkillStats(10, true)
 	if err != nil {
 		t.Fatal(err)
 	}

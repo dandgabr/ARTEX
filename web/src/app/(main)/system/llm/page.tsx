@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { PageTour } from "@/components/page-tour";
 import { ReadErrorNotice } from "@/components/read-error-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -270,6 +271,7 @@ function PoolSheet({
                   return (
                     <div
                       key={m.profile_id}
+                      data-tour={inChain[0]?.profile_id === m.profile_id ? "tour-llm-profile" : undefined}
                       className={cn(
                         "grid gap-1 rounded-lg border p-2.5 text-sm",
                         excluded && "opacity-55",
@@ -1258,7 +1260,10 @@ export default function LLMPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-semibold text-xl tracking-tight">LLM</h1>
+          <h1 className="flex items-center gap-2 font-semibold text-xl tracking-tight">
+            LLM
+            <PageTour routeOverride="system.llm" />
+          </h1>
           <p className="text-muted-foreground text-sm">
             {t(
               "Format / model / rate-limit settings shared by all agents. Click a card to edit it; the starred card is the active profile.",

@@ -56,6 +56,7 @@ import {
   isHtmlResponse,
   resolveTopic,
   searchHelpTopics,
+  stripEnShaMarker,
 } from "@/lib/help-docs";
 import { cn } from "@/lib/utils";
 
@@ -342,7 +343,7 @@ function HelpContent() {
       try {
         const res = await fetchStaticDoc(docPath(topic.id, locale));
         if (res.ok) {
-          const content = await res.text();
+          const content = stripEnShaMarker(await res.text());
           if (!isHtmlResponse(res.headers.get("content-type"), content)) {
             if (!cancelled) setState({ kind: "ready", content, translated: true });
             return;
@@ -351,7 +352,7 @@ function HelpContent() {
         if (locale !== "en") {
           const fallback = await fetchStaticDoc(docFallbackPath(topic.id));
           if (fallback.ok) {
-            const content = await fallback.text();
+            const content = stripEnShaMarker(await fallback.text());
             if (!isHtmlResponse(fallback.headers.get("content-type"), content)) {
               if (!cancelled) setState({ kind: "ready", content, translated: false });
               return;

@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -113,6 +114,23 @@ function sortNodes(nodes: TreeNode[]): void {
   for (const n of nodes) {
     if (n.children.length > 0) sortNodes(n.children);
   }
+}
+
+// Gap sections render in severity order: not_linked is actionable now (link the
+// skill), near_miss suggests the real name, absent needs authoring.
+const GAP_SECTIONS = [
+  { kind: "not_linked", title: "Exist in the library, not linked to the agent" },
+  { kind: "near_miss", title: "Likely typos of an existing skill" },
+  { kind: "absent", title: "Do not exist in the library" },
+] as const;
+
+// openAgentBinding deep-links the agent binding editor with the agent key and
+// the skill name preselected — one click from a gap row to the fix. agent_key
+// values are the custom agent key; built-in keys (worker/planner/mainagent)
+// map to the agents page defaults.
+function openAgentBinding(agentKey: string, skillName: string) {
+  const params = new URLSearchParams({ key: agentKey, skill: skillName });
+  window.location.href = `/system/agents/detail?${params.toString()}`;
 }
 
 // ── Overview (empty-state) ──────────────────────────────────────────────────
@@ -792,24 +810,47 @@ export default function SkillsPage() {
                 {t("{count} missed calls", { count: missing.length })}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80">
+            <PopoverContent align="end" className="w-96">
               <p className="mb-2 text-muted-foreground text-xs">
-                {t("Skills agents invoke by name that do not exist in the library. Sorted by invocation count.")}
+                {t("Invocation gaps: what the agents asked for and did not get. Sorted by invocation count.")}
               </p>
-              <div className="space-y-1">
-                {missing.map((m) => (
-                  <div key={m.skill} className="flex items-center gap-2 text-sm">
-                    <code className="min-w-0 flex-1 truncate font-mono text-xs" title={m.skill}>
-                      {m.skill}
-                    </code>
-                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-                      {t("{count} calls", { count: m.calls })}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground text-xs">
-                      {formatShortDateTime(m.last_used, { seconds: false, empty: t("Never called") })}
-                    </span>
-                  </div>
-                ))}
+              <div className="max-h-[50vh] space-y-3 overflow-y-auto">
+                {GAP_SECTIONS.map((section) => {
+                  const rows = missing.filter((m) => (m.kind ?? "absent") === section.kind);
+                  if (rows.length === 0) return null;
+                  return (
+                    <div key={section.kind}>
+                      <p className="text-foreground mb-1 text-xs font-medium">{t(section.title)}</p>
+                      <div className="space-y-1.5">
+                        {rows.map((m) => (
+                          <div key={m.skill} className="flex items-center gap-2 text-sm">
+                            <code className="min-w-0 flex-1 truncate font-mono text-xs" title={m.skill}>
+                              {m.skill}
+                            </code>
+                            {m.kind === "near_miss" && m.suggestion && (
+                              <Badge variant="outline" className="max-w-40 truncate text-[10px]">
+                                {t("Did you mean {name}?", { name: m.suggestion })}
+                              </Badge>
+                            )}
+                            <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                              {t("{count} calls", { count: m.calls })}
+                            </span>
+                            {section.kind === "not_linked" && m.agents.length > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-6 shrink-0 px-2 text-xs"
+                                onClick={() => openAgentBinding(m.agents[0], m.skill)}
+                              >
+                                {t("Link to agent")}
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </PopoverContent>
           </Popover>
@@ -1147,24 +1188,28 @@ export default function SkillsPage() {
               {fileLoading ? (
                 <p className="text-muted-foreground text-xs">{t("Loading…")}</p>
               ) : (
-                <Textarea
-                  className="flex-1 resize-none font-mono text-xs"
+                <MarkdownEditor
+                  className="flex-1"
                   value={fileContent}
-                  onChange={(e) => dispatch({ type: "fileEdited", content: e.target.value })}
+                  onChange={(next) => dispatch({ type: "fileEdited", content: next })}
+                  dirty={dirty}
+                  footer={
+                    skillTranslation.state === "ready" && skillTranslation.text ? (
+                      <div className="rounded-md border bg-muted/20 p-3">
+                        <p className="text-muted-foreground mb-2 text-[11px]">
+                          {t("Reading translation (agents keep reading the English file)")}
+                        </p>
+                        <div className="max-h-[40vh] overflow-auto text-sm leading-relaxed [&_h2]:mt-3 [&_h2]:font-semibold [&_p]:my-1.5">
+                          <Markdown text={skillTranslation.text} />
+                        </div>
+                      </div>
+                    ) : skillTranslation.state === "failed" ? (
+                      <p className="text-muted-foreground text-xs">
+                        {t("Translation unavailable — showing the original")}
+                      </p>
+                    ) : null
+                  }
                 />
-              )}
-              {skillTranslation.state === "ready" && skillTranslation.text && (
-                <div className="rounded-md border bg-muted/20 p-3">
-                  <p className="mb-2 text-[11px] text-muted-foreground">
-                    {t("Reading translation (agents keep reading the English file)")}
-                  </p>
-                  <div className="max-h-[40vh] overflow-auto text-sm leading-relaxed [&_h2]:mt-3 [&_h2]:font-semibold [&_p]:my-1.5">
-                    <Markdown text={skillTranslation.text} />
-                  </div>
-                </div>
-              )}
-              {skillTranslation.state === "failed" && (
-                <p className="text-muted-foreground text-xs">{t("Translation unavailable — showing the original")}</p>
               )}
             </div>
           )}
