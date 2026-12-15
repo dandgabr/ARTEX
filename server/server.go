@@ -1042,6 +1042,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "GET /api/settings/dnslog", perm.Authenticated, s.getDNSLog)
 	s.handle(mux, "PUT /api/settings/dnslog", perm.Authenticated, s.putDNSLog)
 	s.handle(mux, "POST /api/settings/dnslog/test", perm.Authenticated, s.testDNSLog)
+	s.handle(mux, "POST /api/translate", perm.Authenticated, s.postTranslate)
 	s.handle(mux, "GET /api/settings/ssrf-verification", perm.Authenticated, s.getSSRFVerification)
 	s.handle(mux, "PUT /api/settings/ssrf-verification", perm.Authenticated, s.putSSRFVerification)
 	s.handle(mux, "GET /api/settings", perm.Authenticated, s.getSettings)

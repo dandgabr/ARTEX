@@ -2,8 +2,11 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"iter"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -150,5 +153,62 @@ func TestTranslateInvalidUTF8(t *testing.T) {
 	s := translateTestServer(t, &msgTextProvider{stop: "end_turn"})
 	if _, _, err := s.translateText(context.Background(), "\xff\xfe", "pt-BR"); err == nil {
 		t.Fatal("invalid utf8 must be rejected, not sent to the model")
+	}
+}
+
+func TestPostTranslateHTTP(t *testing.T) {
+	prov := &msgTextProvider{stop: "end_turn"}
+	s := translateTestServer(t, prov)
+	handler := http.HandlerFunc(s.postTranslate)
+
+	// Valid request → 200 with the translation.
+	body := `{"target":"pt-BR","text":"Confirmed SQL injection"}`
+	req := httptest.NewRequest(http.MethodPost, "/api/translate", strings.NewReader(body))
+	rec := httptest.NewRecorder()
+	handler(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var resp struct {
+		Text       string `json:"text"`
+		Cached     bool   `json:"cached"`
+		Translated bool   `json:"translated"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Text != "tradução fixa" || !resp.Translated {
+		t.Fatalf("resp = %+v", resp)
+	}
+
+	// Oversized body → 400 (MaxBytesReader).
+	big := `{"target":"pt-BR","text":"` + strings.Repeat("a", translateMaxChars+4096) + `"}`
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/translate", strings.NewReader(big)))
+	if rec.Code != 400 {
+		t.Fatalf("oversize status = %d", rec.Code)
+	}
+
+	// Bad locale → 400.
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/translate", strings.NewReader(`{"target":"xx","text":"a"}`)))
+	if rec.Code != 400 {
+		t.Fatalf("bad-locale status = %d", rec.Code)
+	}
+
+	// No provider → 503 and the UI shows the original.
+	s2 := translateTestServer(t, nil)
+	rec = httptest.NewRecorder()
+	http.HandlerFunc(s2.postTranslate).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/translate", strings.NewReader(body)))
+	if rec.Code != 503 {
+		t.Fatalf("no-provider status = %d", rec.Code)
+	}
+
+	// Provider failure → 502, still terminal.
+	s3 := translateTestServer(t, &msgTextProvider{fail: true})
+	rec = httptest.NewRecorder()
+	http.HandlerFunc(s3.postTranslate).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/translate", strings.NewReader(body)))
+	if rec.Code != 502 {
+		t.Fatalf("provider-fail status = %d", rec.Code)
 	}
 }
