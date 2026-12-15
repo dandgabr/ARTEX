@@ -174,3 +174,37 @@ func serveWebAsset(w http.ResponseWriter, r *http.Request, fsys fs.FS, name stri
 func webuiImmutable(name string) bool {
 	return strings.HasPrefix(name, immutablePrefix)
 }
+
+// isStaticDocsPath reports whether a cleaned request path targets static help
+// documentation assets under docs/. Those paths must return 404 when absent so
+// the help viewer's locale and image fallbacks trigger instead of receiving
+// index.html with 200 OK.
+func isStaticDocsPath(p string) bool {
+	return p == "docs" || strings.HasPrefix(p, "docs/")
+}
+
+// newWebuiHandler serves a statically-exported Next.js SPA rooted at root.
+func newWebuiHandler(root fs.FS) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
+		if p == "" {
+			p = "index.html"
+		}
+		// 1) exact file (assets: _next/*, docs/*, favicon.ico, ...)
+		// 2) route dir → <p>/index.html (trailingSlash export)
+		// 3) <p>.html
+		for _, cand := range []string{p, p + "/index.html", p + ".html"} {
+			if serveWebAsset(w, r, root, cand, webuiImmutable(cand)) {
+				return
+			}
+		}
+		if isStaticDocsPath(p) {
+			http.NotFound(w, r)
+			return
+		}
+		// 4) SPA fallback → index.html (hand it to client-side routing)
+		if !serveWebAsset(w, r, root, "index.html", false) {
+			http.NotFound(w, r)
+		}
+	})
+}
