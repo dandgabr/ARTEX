@@ -3108,5 +3108,22 @@
   "Likely typos of an existing skill": "Có thể là lỗi chính tả của kỹ năng hiện có",
   "Do not exist in the library": "Không tồn tại trong thư viện",
   "Did you mean {name}?": "Bạn có ý là {name}?",
-  "Link to agent": "Gắn với agent"
+  "Link to agent": "Gắn với agent",
+  "Split": "Chia",
+  "Bold": "Đậm",
+  "Italic": "Nghiêng",
+  "Heading": "Tiêu đề",
+  "List": "Danh sách",
+  "Numbered list": "Danh sách đánh số",
+  "Quote": "Trích dẫn",
+  "Code": "Mã",
+  "bold text": "chữ đậm",
+  "italic text": "chữ nghiêng",
+  "link text": "chữ liên kết",
+  "heading": "tiêu đề",
+  "item": "mục",
+  "quoted text": "chữ trích dẫn",
+  "Unsaved changes — preview reflects the current buffer": "Thay đổi chưa lưu — bản xem trước phản ánh bộ đệm hiện tại",
+  "Nothing to preview yet": "Chưa có gì để xem trước",
+  "code": "mã"
 }

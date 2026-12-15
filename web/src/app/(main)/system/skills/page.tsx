@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1187,24 +1188,28 @@ export default function SkillsPage() {
               {fileLoading ? (
                 <p className="text-muted-foreground text-xs">{t("Loading…")}</p>
               ) : (
-                <Textarea
-                  className="flex-1 resize-none font-mono text-xs"
+                <MarkdownEditor
+                  className="flex-1"
                   value={fileContent}
-                  onChange={(e) => dispatch({ type: "fileEdited", content: e.target.value })}
+                  onChange={(next) => dispatch({ type: "fileEdited", content: next })}
+                  dirty={dirty}
+                  footer={
+                    skillTranslation.state === "ready" && skillTranslation.text ? (
+                      <div className="rounded-md border bg-muted/20 p-3">
+                        <p className="text-muted-foreground mb-2 text-[11px]">
+                          {t("Reading translation (agents keep reading the English file)")}
+                        </p>
+                        <div className="max-h-[40vh] overflow-auto text-sm leading-relaxed [&_h2]:mt-3 [&_h2]:font-semibold [&_p]:my-1.5">
+                          <Markdown text={skillTranslation.text} />
+                        </div>
+                      </div>
+                    ) : skillTranslation.state === "failed" ? (
+                      <p className="text-muted-foreground text-xs">
+                        {t("Translation unavailable — showing the original")}
+                      </p>
+                    ) : null
+                  }
                 />
-              )}
-              {skillTranslation.state === "ready" && skillTranslation.text && (
-                <div className="rounded-md border bg-muted/20 p-3">
-                  <p className="mb-2 text-[11px] text-muted-foreground">
-                    {t("Reading translation (agents keep reading the English file)")}
-                  </p>
-                  <div className="max-h-[40vh] overflow-auto text-sm leading-relaxed [&_h2]:mt-3 [&_h2]:font-semibold [&_p]:my-1.5">
-                    <Markdown text={skillTranslation.text} />
-                  </div>
-                </div>
-              )}
-              {skillTranslation.state === "failed" && (
-                <p className="text-muted-foreground text-xs">{t("Translation unavailable — showing the original")}</p>
               )}
             </div>
           )}
