@@ -371,7 +371,7 @@
   "Auto-deny": "Refus auto",
   "Auto-refresh": "Actualisation auto",
   "Automatic agent traffic binding": "Association automatique du trafic aux agents",
-  "Back": "Retour",
+  "Back": "Précédent",
   "Back to findings": "Retour aux constats",
   "Back to task list": "Retour à la liste des tâches",
   "Background · user message": "Contexte · message de l'utilisateur",
@@ -3090,5 +3090,17 @@
   "Notification channel": "Canal de notification",
   "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "Là où les événements de tâche sont livrés (webhook, pont de chat). Événements : tâche terminée, approbation demandée, constat confirmé.",
   "Help about {field}": "Aide sur {field}",
-  "Open the documentation": "Ouvrir la documentation"
+  "Open the documentation": "Ouvrir la documentation",
+  "Welcome to ARTEX": "Bienvenue dans ARTEX",
+  "Want a 3-step guided tour of the main areas? You can start it again anytime from the Help Center.": "Voulez-vous une visite guidée en 3 étapes des principales zones ? Vous pouvez la relancer à tout moment depuis le Centre d'aide.",
+  "Not now": "Pas maintenant",
+  "Start the tour": "Démarrer la visite",
+  "Replay the guided tour": "Rejouer la visite guidée",
+  "Finish": "Terminer",
+  "Create a scoped engagement here: define what the agents may test and the goals to prove.": "Créez ici une mission avec périmètre : définissez ce que les agents peuvent tester et les objectifs à prouver.",
+  "Confirmed, evidence-backed results land here — severity, narrative and the traffic that proves them.": "Les résultats confirmés et prouvés arrivent ici — sévérité, narration et le trafic qui les prouve.",
+  "LLM configuration": "Configuration LLM",
+  "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Profils de modèle pour le planificateur et les workers. Un profil sain est requis avant l'exécution des tâches.",
+  "Localized documentation for every screen — and this tour again whenever you want.": "Documentation localisée pour chaque écran — et cette visite guidée à nouveau quand vous voulez.",
+  "{{current}} of {{total}}": "{{current}} sur {{total}}"
 }

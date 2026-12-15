@@ -3090,5 +3090,17 @@
   "Notification channel": "Canal de notificação",
   "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "Para onde os eventos de tarefa são entregues (webhook, chat bridge). Eventos incluem tarefa concluída, aprovação solicitada e achado confirmado.",
   "Help about {field}": "Ajuda sobre {field}",
-  "Open the documentation": "Abrir a documentação"
+  "Open the documentation": "Abrir a documentação",
+  "Welcome to ARTEX": "Boas-vindas ao ARTEX",
+  "Want a 3-step guided tour of the main areas? You can start it again anytime from the Help Center.": "Quer um tour guiado de 3 passos pelas áreas principais? Você pode iniciá-lo novamente a qualquer momento pela Central de Ajuda.",
+  "Not now": "Agora não",
+  "Start the tour": "Iniciar o tour",
+  "Replay the guided tour": "Rever o tour guiado",
+  "Finish": "Concluir",
+  "Create a scoped engagement here: define what the agents may test and the goals to prove.": "Crie aqui um engajamento com escopo: defina o que os agentes podem testar e as metas a provar.",
+  "Confirmed, evidence-backed results land here — severity, narrative and the traffic that proves them.": "Os resultados confirmados e com evidência chegam aqui — severidade, narrativa e o tráfego que os prova.",
+  "LLM configuration": "Configuração de LLM",
+  "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Perfis de modelo para o planner e os workers. Um perfil saudável é necessário antes das tarefas rodarem.",
+  "Localized documentation for every screen — and this tour again whenever you want.": "Documentação localizada para cada tela — e este tour novamente quando quiser.",
+  "{{current}} of {{total}}": "{{current}} de {{total}}"
 }

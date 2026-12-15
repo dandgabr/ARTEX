@@ -3090,5 +3090,17 @@
   "Notification channel": "Kênh thông báo",
   "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "Nơi sự kiện nhiệm vụ được gửi tới (webhook, cầu nối chat). Sự kiện gồm nhiệm vụ hoàn tất, yêu cầu phê duyệt và phát hiện được xác nhận.",
   "Help about {field}": "Trợ giúp về {field}",
-  "Open the documentation": "Mở tài liệu"
+  "Open the documentation": "Mở tài liệu",
+  "Welcome to ARTEX": "Chào mừng đến với ARTEX",
+  "Want a 3-step guided tour of the main areas? You can start it again anytime from the Help Center.": "Bạn muốn tham quan 3 bước qua các khu vực chính? Có thể khởi động lại bất cứ lúc nào từ Trung tâm trợ giúp.",
+  "Not now": "Để sau",
+  "Start the tour": "Bắt đầu tham quan",
+  "Replay the guided tour": "Xem lại hướng dẫn",
+  "Finish": "Hoàn thành",
+  "Create a scoped engagement here: define what the agents may test and the goals to prove.": "Tạo nhiệm vụ có phạm vi tại đây: định nghĩa agent được kiểm thử gì và mục tiêu cần chứng minh.",
+  "Confirmed, evidence-backed results land here — severity, narrative and the traffic that proves them.": "Kết quả đã xác nhận, có bằng chứng tập trung tại đây — mức độ, diễn giải và lưu lượng chứng minh.",
+  "LLM configuration": "Cấu hình LLM",
+  "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Hồ sơ mô hình cho planner và worker. Cần một hồ sơ hoạt động tốt trước khi nhiệm vụ chạy.",
+  "Localized documentation for every screen — and this tour again whenever you want.": "Tài liệu bản địa hóa cho mọi màn hình — và tham quan lại bất cứ lúc nào.",
+  "{{current}} of {{total}}": "{{current}}/{{total}}"
 }

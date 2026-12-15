@@ -32,6 +32,7 @@ import {
   type HelpTopic,
   type HelpTopicKind,
 } from "@/lib/help-docs";
+import { startTour } from "@/lib/tour";
 
 const CATEGORY_ICON: Record<HelpCategoryId, typeof Rocket> = {
   "getting-started": Rocket,
@@ -82,6 +83,12 @@ export function HelpHub({
           <p className="text-muted-foreground text-sm leading-relaxed">
             {t("Short guides with examples, screenshots and direct links for every area of the console.")}
           </p>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" className="tactile-press gap-1.5" onClick={() => startTour()}>
+              <Compass className="size-3.5" aria-hidden="true" />
+              {t("Replay the guided tour")}
+            </Button>
+          </div>
           <div className="relative pt-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 pt-0.5 text-muted-foreground"

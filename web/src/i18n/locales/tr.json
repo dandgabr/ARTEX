@@ -3090,5 +3090,17 @@
   "Notification channel": "Bildirim kanalı",
   "Where task events are delivered (webhook, chat bridge). Events include task finished, approval requested and finding confirmed.": "Görev olaylarının teslim edildiği yer (webhook, sohbet köprüsü). Olaylar arasında görev tamamlandı, onay istendi ve bulgu onaylandı bulunur.",
   "Help about {field}": "{field} hakkında yardım",
-  "Open the documentation": "Belgelendirmeyi aç"
+  "Open the documentation": "Belgelendirmeyi aç",
+  "Welcome to ARTEX": "ARTEX'e hoş geldiniz",
+  "Want a 3-step guided tour of the main areas? You can start it again anytime from the Help Center.": "Ana alanların 3 adımlı rehberli turunu ister misiniz? Yardım Merkezi'nden istediğiniz zaman yeniden başlatabilirsiniz.",
+  "Not now": "Şimdi değil",
+  "Start the tour": "Turu başlat",
+  "Replay the guided tour": "Rehberli turu tekrar oynat",
+  "Finish": "Bitir",
+  "Create a scoped engagement here: define what the agents may test and the goals to prove.": "Burada kapsamlı bir engajman oluşturun: ajanların neyi test edebileceğini ve kanıtlanacak hedefleri tanımlayın.",
+  "Confirmed, evidence-backed results land here — severity, narrative and the traffic that proves them.": "Doğrulanmış, kanıta dayalı sonuçlar burada toplanır — önem, anlatı ve bunları kanıtlayan trafik.",
+  "LLM configuration": "LLM yapılandırması",
+  "Model profiles for the planner and workers. A healthy profile is required before tasks run.": "Planlayıcı ve worker'lar için model profilleri. Görevler çalışmadan önce sağlıklı bir profil gerekir.",
+  "Localized documentation for every screen — and this tour again whenever you want.": "Her ekran için yerelleştirilmiş belgelendirme — ve bu turu istediğiniz zaman tekrar.",
+  "{{current}} of {{total}}": "{{current}}/{{total}}"
 }
