@@ -50,4 +50,22 @@ description: "Verify broken object-level and function-level authorization on RES
 - **Exclusão** — Excluir uma habilidade remove-a imediatamente da biblioteca; sessões já em andamento mantêm o conteúdo que já tiver sido carregado no contexto.
 - **Guardrails de aprovação** — Mesmo no modo Turbo, alterações persistentes em habilidades iniciadas por agentes continuam exigindo aprovação explícita do operador. Veja detalhes em [Regras de interceptação](/help?topic=interception-rules).
 
+## Corrigindo lacunas de invocação
+
+Quando um agente invoca uma habilidade que não consegue resolver, a página Habilidade mostra a lacuna com a classificação feita no momento da invocação:
+
+- **Existem na biblioteca, não vinculadas ao agente** — o botão *Vincular ao agente* abre a aba Skill do agente com a habilidade destacada; vincule-a e a próxima invocação funciona.
+- **Prováveis erros de digitação de uma habilidade existente** — o relatório sugere o nome real; o agente é orientado a tentar novamente uma vez com ele.
+- **Não existem na biblioteca** — aute-a ou descarte a linha se foi algo pontual.
+
+Uma lacuna sai da lista aberta quando uma invocação posterior da mesma habilidade pelo mesmo agente funciona. Use `?resolved=1` no feed de lacunas (ou abra a visão de auditoria) para ver as linhas corrigidas.
+
+## Editando habilidades no editor de Markdown
+
+O editor de arquivos de habilidade tem os modos **Editar / Dividido / Visualizar**: edição em texto puro monoespaçado, visualização lado a lado (telas largas) e pré-visualização renderizada. A barra de ferramentas envolve a seleção (negrito, itálico, título, listas, citação, código, link) e `Ctrl+B / Ctrl+I / Ctrl+K` funcionam no campo; `Ctrl+Shift+P` alterna os modos. Alterações não salvas são indicadas na Visualização. O painel opcional de tradução abaixo do editor é apenas uma cópia de leitura — os agentes continuam lendo o arquivo em disco.
+
+## Tours guiados
+
+Cada página principal tem um `?` discreto no cabeçalho que roda um tour curto explicando os campos principais (criação de tarefa, perfis de LLM, concorrência de workers). Páginas sem âncoras caem no tópico correspondente da Central de Ajuda.
+
 <!-- en-sha: 87eae213 -->

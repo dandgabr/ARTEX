@@ -49,3 +49,21 @@ description: "Verify broken object-level and function-level authorization on RES
 - **Skill library overview** — Track **Total skills** and **Unused skills** to prune playbooks that agents never invoke or whose descriptions are too vague to trigger.
 - **Deletion** — Removing a skill deletes it from the library immediately; ongoing sessions retain any content already loaded into their context.
 - **Approval guardrails** — Even in Turbo mode, persistent changes to skills still require explicit operator approval when initiated by an agent. See [Interception rules](/help?topic=interception-rules) for details.
+
+## Fixing invocation gaps
+
+When an agent invokes a skill it cannot resolve, the Skills page shows the gap with a classification made at invocation time:
+
+- **Exist in the library, not linked to the agent** — one-click *Link to agent* opens the agent's Skill tab with the skill highlighted; link it and the next invocation succeeds.
+- **Likely typos of an existing skill** — the report suggests the real name; the agent is told to retry once with it.
+- **Do not exist in the library** — author it, or dismiss the row if it was a one-off.
+
+A gap disappears from the open list once a later invocation of the same skill by the same agent succeeds. Set `?resolved=1` on the gaps feed (or open the audit view) to see fixed rows.
+
+## Editing skills in the markdown editor
+
+The skill file editor has **Edit / Split / Preview** modes: raw monospace editing, side-by-side preview (wide screens) and a rendered preview. The toolbar wraps the selection (bold, italic, heading, lists, quote, code, link) and `Ctrl+B / Ctrl+I / Ctrl+K` work in the textarea; `Ctrl+Shift+P` cycles the modes. Unsaved changes are marked in Preview. The optional translation panel under the editor is a reading copy only — the agents keep reading the on-disk file.
+
+## Guided tours
+
+Each major page has a discreet `?` in its header that runs a short guided tour explaining the main fields (task creation, LLM profiles, worker concurrency). Pages without anchors fall back to their Help Center topic.
