@@ -125,6 +125,48 @@ expected. Set `ARTEX_PG_DSN` to run them. CI uses `go test -p 1 ./...` because t
 packages share a Postgres service and use suffixed per-package databases
 (`SuffixTestDatabase`).
 
+## 6. Per-task sandbox images (worker / egress proxy)
+
+The runner never builds images at runtime. For every task it creates a worker
+container and a per-task egress proxy from the images named by
+`ARTEX_WORKER_IMAGE` and `ARTEX_EGRESS_PROXY_IMAGE`, and pauses the task when
+either image is missing from the host's Docker store:
+
+```
+[sandbox] runner unavailable for task N (sandbox runner unavailable: HTTP 500:
+{"error":"runner error: create container artex-egress-N: HTTP 404:
+{"message":"No such image: artex-egress-proxy:<tag>"}"}): pausing task (no local fallback)
+```
+
+`docker-compose.ghcr.yml` fetches both images with the panel stack
+(`docker compose -f docker-compose.ghcr.yml --profile build-only pull`); a plain
+`docker compose pull` skips them, and the first task then fails with
+"No such image". Hand-written compose files that only set the two env vars need
+to build them explicitly:
+
+```sh
+docker build -f Dockerfile.egress-proxy -t "$ARTEX_EGRESS_PROXY_IMAGE" .
+docker build -f Dockerfile.worker      -t "$ARTEX_WORKER_IMAGE" .
+```
+
+Recovery notes (observed in production):
+
+- A failed `create container` can leave the name reserved, so the next attempt
+  fails with `HTTP 409: container name already in use`. Remove the orphans
+  before resuming: `docker rm -f artex-egress-N artex-worker-N`.
+- Scope added by an agent is coverage-only until an operator approves it;
+  approve it with `POST /api/tasks/{id}/scope` (`kind: ip`, `value: <cidr>`),
+  which sets `approved_by_operator` and recreates the egress proxy without
+  restarting the task. Resume with `POST /api/tasks/control/batch`
+  (`{"task_ids": ["N"], "action": "resume"}`).
+
+Pre-flight check before the first task after an image cleanup:
+
+```sh
+grep -oE 'ARTEX_(WORKER|EGRESS_PROXY)_IMAGE=[^"[:space:]]+' compose.yaml \
+  | cut -d= -f2 | xargs -I{} sh -c 'docker image inspect {} >/dev/null 2>&1 || echo "missing: {}"'
+```
+
 ## Rotating `jwt.key` and `secret.key`
 
 Run `scripts/rotate-secrets.sh` whenever key material may have been exposed (for
